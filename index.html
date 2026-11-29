@@ -217,40 +217,114 @@ input[type=range]::-moz-range-thumb{width:7px;height:7px;border:0;border-radius:
 }
 
 /* ---------- gate (login) ---------- */
-#gate{position:fixed;inset:0;z-index:5;display:flex;overflow-y:auto;transition:opacity .4s ease}
-#gate::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse 38% 30% at 60% 46%,rgba(46,84,132,.10),transparent 70%)}
-body:not(.locked) #gate{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .6s ease,visibility 0s .6s}
+#gate{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden auto;padding:84px 24px 22vh;transform-origin:50% 46%;transition:opacity .4s ease,transform .4s ease,filter .4s ease}
+#gate::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse 60% 48% at 50% 100%,rgba(70,118,210,.20),transparent 72%),radial-gradient(ellipse 34% 26% at 82% 16%,rgba(242,211,160,.045),transparent 70%),radial-gradient(ellipse 40% 30% at 14% 30%,rgba(90,120,200,.06),transparent 70%)}
+#gate::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(ellipse 85% 75% at 50% 45%,transparent 55%,rgba(2,3,7,.7) 100%)}
+body:not(.locked) #gate{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.18);filter:blur(6px);transition:opacity .9s cubic-bezier(.6,0,.2,1),transform 1.2s cubic-bezier(.6,0,.2,1),filter 1s ease,visibility 0s 1.2s}
 body.locked #app{visibility:hidden;opacity:0}
 #app{transition:opacity .9s ease}
-.gate-col{position:relative;z-index:2;width:min(420px,calc(100vw - 48px));margin:auto 0 auto clamp(24px,10vw,190px);padding:40px 0}
-.gate-col .brand{margin-bottom:68px}
-.gate-col .brand b{font-size:13px}
-.gate-eyebrow{font-size:9px;letter-spacing:.2em;color:var(--ice);margin-bottom:16px}
-.gate-card{border:1px solid var(--line2);background:rgba(8,13,22,.72);backdrop-filter:blur(6px);padding:16px 18px 14px}
-.gate-card label{display:block;font-size:10px;letter-spacing:.14em;color:var(--fg)}
-.gate-card input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line2);padding:14px 2px 12px;font-size:14px;letter-spacing:.04em;outline:none;margin-bottom:20px;transition:border-color .25s}
-.gate-card input::placeholder{color:#5b6574;letter-spacing:.02em}
-.gate-card input:focus{border-bottom-color:var(--ice)}
-.gate-btn{display:flex;align-items:center;justify-content:space-between;width:100%;height:44px;padding:0 15px;border:1px solid rgba(120,160,235,.55);background:rgba(70,110,200,.10);font-size:12px;letter-spacing:.08em;color:var(--fg);transition:background .25s,border-color .25s}
-.gate-btn svg{color:var(--ice);transition:transform .25s}
-.gate-btn:hover{background:rgba(90,130,220,.18);border-color:var(--ice)}
-.gate-btn:hover svg{transform:translate(2px,-2px)}
-.gate-note{margin-top:14px;font-size:10px;letter-spacing:.02em;color:var(--mute);min-height:15px}
+
+/* planet horizon */
+.gate-horizon{position:fixed;left:50%;top:79vh;width:max(1700px,190vw);aspect-ratio:1;border-radius:50%;pointer-events:none;z-index:1;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 0%,#1a2b45 0%,#0d1626 6%,#060a12 22%,#04060b 40%);
+  box-shadow:0 0 0 1px rgba(169,200,255,.22),0 -1px 14px rgba(169,200,255,.38),0 -24px 90px rgba(86,136,230,.26),0 -90px 240px rgba(60,100,200,.16),inset 0 22px 70px rgba(120,165,240,.20);
+  animation:gHorizon 2.8s cubic-bezier(.16,.84,.24,1) both}
+.gate-horizon::before{content:"";position:absolute;inset:0;border-radius:50%;border-top:1px solid rgba(225,236,255,.85);-webkit-mask-image:linear-gradient(90deg,transparent 38%,#000 50%,transparent 62%);mask-image:linear-gradient(90deg,transparent 38%,#000 50%,transparent 62%)}
+.gate-horizon::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 0%,rgba(169,200,255,.025) 0 1px,transparent 1px 38px);-webkit-mask-image:linear-gradient(180deg,#000,transparent 14%);mask-image:linear-gradient(180deg,#000,transparent 14%)}
+.gate-sun{position:fixed;left:50%;top:79vh;width:min(620px,120vw);height:90px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;border-radius:50%;background:radial-gradient(ellipse at center,rgba(255,244,224,.55) 0%,rgba(242,211,160,.18) 22%,rgba(169,200,255,.08) 48%,transparent 70%);mix-blend-mode:screen;animation:gSun 3.4s ease-out both,gBreath 7s ease-in-out 3.4s infinite}
+@keyframes gHorizon{from{transform:translate(-50%,26vh);opacity:0}to{transform:translateX(-50%);opacity:1}}
+@keyframes gSun{0%,30%{opacity:0;transform:translate(-50%,-50%) scaleX(.4)}100%{opacity:1;transform:translate(-50%,-50%) scaleX(1)}}
+@keyframes gBreath{0%,100%{opacity:1}50%{opacity:.72}}
+
+/* orbit rings */
+.gate-orbits{position:fixed;left:50%;top:44%;width:min(1100px,150vw);aspect-ratio:3/2;transform:translate(-50%,-50%);pointer-events:none;z-index:1;opacity:0;animation:gFade 2.4s ease .6s forwards}
+.gate-orbits ellipse{fill:none}
+
+/* HUD frame */
+.gate-frame{position:fixed;width:18px;height:18px;border:solid rgba(190,205,230,.32);z-index:4;pointer-events:none}
+.gate-frame.tl{top:22px;left:22px;border-width:1px 0 0 1px}
+.gate-frame.tr{top:22px;right:22px;border-width:1px 1px 0 0}
+.gate-frame.bl{bottom:22px;left:22px;border-width:0 0 1px 1px}
+.gate-frame.br{bottom:22px;right:22px;border-width:0 1px 1px 0}
+.gate-hud{position:fixed;z-index:4;display:flex;flex-direction:column;gap:5px;font-size:9px;letter-spacing:.22em;color:var(--mute);pointer-events:none;opacity:0;animation:gFade 1.6s ease 1.2s forwards}
+.gate-hud .k{color:#4b5462}
+.gate-hud b{font-weight:400;color:var(--fg)}
+.gate-hud.tl{top:30px;left:50px}
+.gate-hud.tr{top:30px;right:50px;text-align:right}
+.gate-hud.bl{bottom:30px;left:50px}
+.gate-hud.br{bottom:30px;right:50px;text-align:right}
+.gate-hud .live{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.gate-hud .live::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--ice);box-shadow:0 0 8px var(--ice);animation:gPulse 2.2s ease-in-out infinite}
+
+/* column */
+.gate-col{position:relative;z-index:5;width:min(400px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;margin:auto 0}
+.gate-in{opacity:0;animation:gUp 1.2s cubic-bezier(.16,.84,.24,1) var(--d,0s) forwards}
+.gate-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.32em;color:var(--ice);padding:6px 12px;border:1px solid rgba(169,200,255,.18);border-radius:999px;background:rgba(169,200,255,.04)}
+.gate-eyebrow i{width:5px;height:5px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice);animation:gPulse 2.2s ease-in-out infinite}
+.gate-mark{position:relative;width:46px;height:46px;margin:34px 0 22px;border-radius:50%;border:1px solid rgba(226,231,239,.55);box-shadow:inset 0 0 18px rgba(169,200,255,.10),0 0 30px rgba(169,200,255,.08)}
+.gate-mark::before{content:"";position:absolute;inset:-9px;border-radius:50%;border:1px dashed rgba(169,200,255,.22);animation:gSpin 40s linear infinite}
+.gate-mark::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice);top:-3px;left:50%;margin-left:-2.5px;transform-origin:2.5px 25px;animation:gSpin 9s linear infinite}
+.gate-title{font-weight:300;font-size:clamp(26px,4.4vw,42px);line-height:1;letter-spacing:.62em;margin-right:-.62em;text-shadow:0 0 28px rgba(169,200,255,.18);background:linear-gradient(180deg,#ffffff 0%,#dfe8f7 45%,rgba(169,200,255,.55) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gate-sub{margin-top:16px;font-size:10px;letter-spacing:.34em;margin-right:-.34em;color:var(--mute)}
+
+/* card */
+.gate-wrap{width:100%;margin-top:48px}
+.gate-card{position:relative;width:100%;text-align:left;padding:20px 20px 16px;background:linear-gradient(180deg,rgba(16,25,42,.58),rgba(6,10,18,.62));border:1px solid rgba(190,205,230,.13);border-radius:2px;backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);box-shadow:0 40px 90px -20px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.05)}
+.gate-card::before{content:"";position:absolute;left:18%;right:18%;top:-1px;height:1px;background:linear-gradient(90deg,transparent,rgba(169,200,255,.75),transparent)}
+.gate-ticks{position:absolute;inset:-5px;pointer-events:none;background:
+  linear-gradient(var(--ice),var(--ice)) 0 0/9px 1px,linear-gradient(var(--ice),var(--ice)) 0 0/1px 9px,
+  linear-gradient(var(--ice),var(--ice)) 100% 0/9px 1px,linear-gradient(var(--ice),var(--ice)) 100% 0/1px 9px,
+  linear-gradient(var(--ice),var(--ice)) 0 100%/9px 1px,linear-gradient(var(--ice),var(--ice)) 0 100%/1px 9px,
+  linear-gradient(var(--ice),var(--ice)) 100% 100%/9px 1px,linear-gradient(var(--ice),var(--ice)) 100% 100%/1px 9px;background-repeat:no-repeat;opacity:.55}
+.gate-head{display:flex;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:.24em;color:var(--mute)}
+.gate-head label{color:var(--fg)}
+.gate-head span{display:inline-flex;align-items:center;gap:7px}
+.gate-head span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--warm);box-shadow:0 0 6px var(--warm)}
+.gate-field{position:relative;display:flex;align-items:center;gap:12px;margin:14px 0 18px;padding:0 2px;border-bottom:1px solid var(--line2);transition:border-color .3s}
+.gate-field::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ice) 30%,var(--ice) 70%,transparent);transform:scaleX(0);transition:transform .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 10px var(--ice)}
+.gate-field:focus-within::after{transform:scaleX(1)}
+.gate-field svg{flex:none;color:var(--mute);transition:color .3s}
+.gate-field:focus-within svg{color:var(--ice)}
+.gate-card input{flex:1;min-width:0;width:100%;background:transparent;border:0;padding:14px 0 13px;font-size:15px;letter-spacing:.18em;outline:none}
+.gate-card input::placeholder{color:#56606f;letter-spacing:.06em}
+.gate-btn{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;height:50px;border:1px solid rgba(169,200,255,.42);background:linear-gradient(180deg,rgba(169,200,255,.14),rgba(169,200,255,.04));font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;letter-spacing:.34em;color:#f1f5fb;transition:border-color .3s,box-shadow .3s,background .3s}
+.gate-btn::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(90deg,transparent,rgba(214,228,255,.22),transparent);transform:skewX(-20deg);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.gate-btn:hover{border-color:var(--ice);box-shadow:0 0 0 4px rgba(169,200,255,.06),0 10px 40px -10px rgba(120,165,240,.5);background:linear-gradient(180deg,rgba(169,200,255,.20),rgba(169,200,255,.06))}
+.gate-btn:hover::before{left:120%}
+.gate-btn span{margin-right:-.34em}
+.gate-btn svg{color:var(--ice);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.gate-btn:hover svg{transform:translateX(4px)}
+.gate-note{margin-top:14px;font-size:10.5px;letter-spacing:.04em;color:var(--mute);min-height:16px;text-align:center}
 .gate-note.err{color:var(--warm)}
 .gate-card.bad{animation:gshake .35s}
+.gate-card.bad .gate-field{border-bottom-color:var(--warm)}
 @keyframes gshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-.gate-foot{display:flex;justify-content:space-between;margin-top:44px;padding-top:12px;border-top:1px solid var(--line);font-size:9px;letter-spacing:.16em;color:#5b6574}
-.gate-corner{position:fixed;bottom:20px;font-size:9px;letter-spacing:.16em;color:#4b5462;z-index:2;pointer-events:none}
-.gate-corner.l{left:14px}.gate-corner.r{right:20px}
-.gate-planet{position:fixed;right:6px;top:50%;transform:translateY(-50%);width:min(560px,90vw);aspect-ratio:560/700;pointer-events:none;z-index:1}
+
+.gate-meta{display:grid;grid-template-columns:repeat(3,1fr);width:100%;margin-top:26px;font-size:9px;letter-spacing:.2em;color:#5b6574}
+.gate-meta span{display:flex;flex-direction:column;gap:5px;padding:0 8px;border-left:1px solid var(--line)}
+.gate-meta span:first-child{border-left:0}
+.gate-meta b{font-weight:400;color:var(--fg);letter-spacing:.12em}
+
+@keyframes gUp{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes gFade{to{opacity:1}}
+@keyframes gPulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes gSpin{to{transform:rotate(360deg)}}
+
 .lockbtn{font-size:10px;letter-spacing:.16em;color:var(--mute);border:1px solid var(--line2);padding:4px 9px;transition:color .2s,border-color .2s}
 .lockbtn:hover{color:var(--warm);border-color:var(--warm)}
 @media (max-width:900px){
-  .gate-planet{right:-210px;opacity:.4}
-  .gate-col .brand{margin-bottom:48px}
-  .gate-col .brand .sub{display:block}
+  .gate-hud.tr,.gate-hud.bl{display:none}
+  .gate-hud.tl{left:46px}.gate-hud.br{right:46px}
+  .gate-horizon,.gate-sun{top:84vh}
+  .gate-wrap{margin-top:38px}
+  .gate-mark{margin:28px 0 18px}
 }
-@media(prefers-reduced-motion:reduce){.gate-card.bad{animation:none}#app,#gate{transition:none}}
+@media (max-height:640px){.gate-hud{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .gate-card.bad{animation:none}#app,#gate{transition:none}
+  .gate-in,.gate-hud,.gate-orbits,.gate-horizon,.gate-sun{animation:none;opacity:1}
+  .gate-mark::before,.gate-mark::after,.gate-eyebrow i,.gate-hud .live::before{animation:none}
+}
 
 .datab{padding:16px 20px;border-top:1px solid var(--line)}
 .datak{display:block;font-size:10px;letter-spacing:.24em;color:var(--mute);margin-bottom:10px}
@@ -264,38 +338,48 @@ body.locked #app{visibility:hidden;opacity:0}
 <canvas id="stars" aria-hidden="true"></canvas>
 <div id="orbitalCursor" aria-hidden="true"></div>
 <script>try{if(sessionStorage.getItem('orbital-auth')==='1')document.body.classList.remove('locked')}catch(e){}</script>
-<div id="gate" role="dialog" aria-label="비공개 접근">
-  <svg class="gate-planet" viewBox="-280 -350 560 700" aria-hidden="true">
-    <defs>
-      <radialGradient id="gpBody" cx="34%" cy="28%" r="80%">
-        <stop offset="0" stop-color="#4a607f"/><stop offset=".35" stop-color="#26364d"/><stop offset=".75" stop-color="#101827"/><stop offset="1" stop-color="#0a101b"/>
-      </radialGradient>
-      <radialGradient id="gpGlow">
-        <stop offset="0" stop-color="#6f9bd8" stop-opacity=".22"/><stop offset=".55" stop-color="#4a74b8" stop-opacity=".07"/><stop offset="1" stop-color="#4a74b8" stop-opacity="0"/>
-      </radialGradient>
-    </defs>
-    <circle r="200" fill="url(#gpGlow)"/>
-    <ellipse rx="389" ry="120" transform="rotate(-52)" fill="none" stroke="rgba(190,205,230,.09)"/>
-    <ellipse rx="273" ry="131" fill="none" stroke="rgba(190,205,230,.13)"/>
-    <circle r="132" fill="none" stroke="rgba(190,205,230,.14)"/>
-    <circle r="82" fill="url(#gpBody)" stroke="rgba(190,215,255,.2)"/>
-    <g>
-      <circle r="6" fill="rgba(169,200,255,.15)"/><circle r="2.2" fill="#bcd4ff"/>
-      <animateMotion dur="90s" repeatCount="indefinite" path="M-273,0 A273,131 0 1,0 273,0 A273,131 0 1,0 -273,0"/>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+  <div class="gate-horizon" aria-hidden="true"></div>
+  <div class="gate-sun" aria-hidden="true"></div>
+  <svg class="gate-orbits" viewBox="-600 -400 1200 800" aria-hidden="true">
+    <g transform="rotate(-12)">
+      <ellipse rx="560" ry="150" stroke="rgba(190,205,230,.07)"/>
+      <ellipse rx="440" ry="118" stroke="rgba(190,205,230,.10)" stroke-dasharray="1 7"/>
+      <ellipse rx="320" ry="86" stroke="rgba(169,200,255,.08)"/>
+      <g>
+        <circle r="8" fill="rgba(169,200,255,.12)"/><circle r="2.4" fill="#dbe7ff"/>
+        <animateMotion dur="80s" repeatCount="indefinite" path="M-560,0 A560,150 0 1,0 560,0 A560,150 0 1,0 -560,0"/>
+      </g>
     </g>
   </svg>
+  <span class="gate-frame tl" aria-hidden="true"></span><span class="gate-frame tr" aria-hidden="true"></span>
+  <span class="gate-frame bl" aria-hidden="true"></span><span class="gate-frame br" aria-hidden="true"></span>
+  <div class="gate-hud tl mono" aria-hidden="true"><span class="k">ORBITAL / 01</span><b>APPROACH VECTOR</b></div>
+  <div class="gate-hud tr mono" aria-hidden="true"><span class="k">COORDINATES</span><b>37.5665°N · 126.9780°E</b></div>
+  <div class="gate-hud bl mono" aria-hidden="true"><span class="k">DOCKING SEQUENCE</span><b>STANDBY</b></div>
+  <div class="gate-hud br mono" aria-hidden="true"><span class="k">PRIVATE PLAYLISTS</span><b class="live">SIGNAL LOCKED</b></div>
+
   <div class="gate-col">
-    <div class="brand"><span class="mark" aria-hidden="true"></span><b>ORBITAL</b><span class="sub mono">PERSONAL PLAYLIST STATION</span></div>
-    <p class="gate-eyebrow mono">PRIVATE ACCESS</p>
-    <form id="gateForm" class="gate-card" autocomplete="off">
-      <label for="gatePw" class="mono">PASSWORD</label>
-      <input id="gatePw" type="password" placeholder="Enter password" autocomplete="current-password" />
-      <button class="gate-btn" type="submit"><span>ENTER STATION</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
-      <p class="gate-note" id="gateNote" aria-live="polite">Private access only.</p>
-    </form>
-    <div class="gate-foot mono"><span>PRIVATE ACCESS</span><span>ORBITAL / 01</span></div>
+    <p class="gate-eyebrow mono gate-in" style="--d:.2s"><i aria-hidden="true"></i>INCOMING TRANSMISSION</p>
+    <span class="gate-mark gate-in" style="--d:.35s" aria-hidden="true"></span>
+    <h1 id="gateTitle" class="gate-title gate-in" style="--d:.5s">ORBITAL</h1>
+    <p class="gate-sub mono gate-in" style="--d:.65s">PERSONAL PLAYLIST STATION</p>
+    <div class="gate-wrap gate-in" style="--d:.85s">
+      <form id="gateForm" class="gate-card" autocomplete="off">
+        <span class="gate-ticks" aria-hidden="true"></span>
+        <div class="gate-head mono"><label for="gatePw">ACCESS KEY</label><span>PRIVATE ACCESS</span></div>
+        <div class="gate-field">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1"/></svg>
+          <input id="gatePw" type="password" placeholder="Enter password" autocomplete="current-password" />
+        </div>
+        <button class="gate-btn" id="gateBtn" type="button"><span>ENTER STATION</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+        <p class="gate-note" id="gateNote" aria-live="polite">Private access only.</p>
+      </form>
+    </div>
+    <div class="gate-meta mono gate-in" style="--d:1.05s" aria-hidden="true">
+      <span>ALT<b>408 KM</b></span><span>VEL<b>7.66 KM/S</b></span><span>ORBIT<b>LEO-01</b></span>
+    </div>
   </div>
-  <span class="gate-corner l mono">ORBITAL</span><span class="gate-corner r mono">PRIVATE PLAYLISTS</span>
 </div>
 <div id="app">
   <header class="top">
@@ -728,13 +812,19 @@ function lock(){
   gateNote.textContent=NOTE_DEFAULT;gateNote.classList.remove('err');
   setTimeout(()=>gatePw.focus(),60);
 }
-gateForm.onsubmit=e=>{
-  e.preventDefault();
+function tryUnlock(){
   if(sha256(gatePw.value)===PW_HASH){unlock();return}
   gateNote.textContent='Wrong password. Try again.';gateNote.classList.add('err');
   gateForm.classList.remove('bad');void gateForm.offsetWidth;gateForm.classList.add('bad');
   gatePw.select();
-};
+}
+// Sandboxed previews block form submission, so the check runs on click/Enter directly.
+gateForm.onsubmit=e=>{e.preventDefault();tryUnlock()};
+$('#gateBtn').onclick=tryUnlock;
+gatePw.addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
+  e.preventDefault();tryUnlock();
+});
 gatePw.addEventListener('input',()=>{if(gateNote.classList.contains('err')){gateNote.textContent=NOTE_DEFAULT;gateNote.classList.remove('err')}});
 $('#lockBtn').onclick=lock;
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelector('#gate animateMotion')?.remove();
