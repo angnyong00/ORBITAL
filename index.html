@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow" />
 <title>ORBITAL — Personal Playlist Station</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200..500&family=Geist+Mono:wght@300..500&family=Noto+Sans+JP:wght@200..500&display=swap" />
 <style>
 @font-face{font-family:OrbitalKR;src:url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Light.woff2) format('woff2');font-weight:100 300;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF;size-adjust:88%}@font-face{font-family:OrbitalKR;src:url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF;size-adjust:88%}@font-face{font-family:OrbitalKR;src:url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Medium.woff2) format('woff2');font-weight:500 900;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF;size-adjust:88%}
 
@@ -146,6 +149,29 @@ body.playing .eq i{animation:eq .9s ease-in-out infinite}
 .trk .ed input{background:transparent;border:0;border-bottom:1px solid var(--line);padding:2px 0;font-size:13px;width:100%}
 .trk .ed input.ar{font-size:11px;color:var(--mute);letter-spacing:.06em}
 .trk .ed input:focus{border-color:var(--ice)}
+:root{--tf:Geist,OrbitalKR,'Noto Sans JP',Pretendard,system-ui,sans-serif;--tfc:OrbitalKR,'Noto Sans JP',Pretendard,sans-serif}
+.now h1,.trk .tx b,.trk .ed input.ti,#pTitle{font-family:var(--tf)}
+.now p,.trk .tx span,.trk .ed input.ar,#pArtist,.sat span{font-family:'Geist Mono',var(--tfc),monospace}
+.trk .grip{flex:none;width:14px;height:30px;margin-left:-10px;display:flex;align-items:center;justify-content:center;color:var(--mute);opacity:.55;touch-action:none;transition:opacity .2s,color .2s}
+.trk .grip svg{width:8px;height:14px}
+.trk .grip:hover,.trk .grip:focus-visible{opacity:1;color:var(--ice)}
+#list.sorting{user-select:none}
+#list.sorting .trk{transition:transform .24s cubic-bezier(.2,.7,.2,1)}
+#list.sorting .trk.dragging{transition:none;z-index:5;background:rgba(10,15,26,.94);box-shadow:0 14px 34px rgba(0,0,0,.55),inset 1px 0 0 var(--ice),0 0 0 1px rgba(169,200,255,.18)}
+#list.sorting .trk.dragging .grip{opacity:1;color:var(--ice)}
+.fontpick{position:relative;display:flex;align-items:center}
+.fontbtn{font:11px Geist,sans-serif;letter-spacing:.04em;color:var(--mute);border:1px solid var(--line2);padding:3px 8px;transition:color .2s,border-color .2s}
+.fontbtn:hover,.fontbtn[aria-expanded="true"]{color:var(--ice);border-color:var(--ice)}
+.fontmenu{position:absolute;right:0;top:calc(100% + 14px);z-index:80;width:268px;padding:6px;background:rgba(7,10,17,.95);border:1px solid var(--line2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px rgba(0,0,0,.6);letter-spacing:0}
+.fontmenu[hidden]{display:none}
+.fontmenu::before{content:"TITLE TYPEFACE";display:block;padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);font:9px 'Geist Mono',monospace;letter-spacing:.22em;color:#4b5462}
+.fontmenu button{display:flex;flex-direction:column;gap:5px;width:100%;padding:10px 12px;text-align:left;border:1px solid transparent;transition:background .2s,border-color .2s}
+.fontmenu button:hover,.fontmenu button:focus-visible{background:rgba(169,200,255,.06);outline:none}
+.fontmenu button[aria-selected="true"]{border-color:rgba(169,200,255,.32);background:rgba(169,200,255,.05)}
+.fm-k{font:9px 'Geist Mono',monospace;letter-spacing:.22em;color:var(--mute)}
+.fontmenu button[aria-selected="true"] .fm-k{color:var(--ice)}
+.fm-s{font-size:19px;font-weight:300;color:var(--fg);line-height:1.2;white-space:nowrap}
+.fm-d{font:9px 'Geist Mono',monospace;letter-spacing:.06em;color:#4b5462}
 .trk .ed .thumb::after{content:"+";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--ice);background:rgba(4,6,11,.5);border-radius:50%}
 
 /* player */
@@ -390,7 +416,7 @@ body.locked #app{visibility:hidden;opacity:0}
       <button data-m="play" aria-pressed="true">PLAY</button>
       <button data-m="edit" aria-pressed="false">EDIT</button>
     </div>
-    <div class="clock mono"><span class="hide">UTC <b id="utc">--:--:--</b></span><span>T+ <b id="mission">00:00:00</b></span><button class="lockbtn" id="lockBtn" type="button" aria-label="잠그기">LOCK</button></div>
+    <div class="clock mono"><span class="hide">UTC <b id="utc">--:--:--</b></span><span>T+ <b id="mission">00:00:00</b></span><span class="fontpick"><button class="fontbtn" id="fontBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="fontMenu" aria-label="곡 제목 폰트 선택">Aa</button><div class="fontmenu" id="fontMenu" role="listbox" aria-label="곡 제목 폰트" hidden></div></span><button class="lockbtn" id="lockBtn" type="button" aria-label="잠그기">LOCK</button></div>
   </header>
 
   <aside class="left" aria-label="장르">
@@ -618,12 +644,18 @@ function renderList(){
   g.tracks.forEach((t,i)=>{
     const li=document.createElement('li');li.className='trk'+(i===S.ti?' cur':'');
     if(S.mode==='edit'){
-      li.innerHTML=`<div class="ed"><button class="thumb" aria-label="${esc(t.title)} 커버 업로드"></button><div class="f"><input class="ti" aria-label="곡 제목" value="${esc(t.title)}" /><input class="ar mono" aria-label="아티스트" value="${esc(t.artist)}" /></div><button class="x" aria-label="${esc(t.title)} 삭제">${S.armed===t.id?'삭제?':'×'}</button></div>`;
+      li.innerHTML=`<div class="ed"><button class="grip" type="button" aria-label="${esc(t.title)} 순서 이동, 위아래 화살표 키로 이동"><svg viewBox="0 0 8 14" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2" r="1"/><circle cx="6" cy="2" r="1"/><circle cx="2" cy="7" r="1"/><circle cx="6" cy="7" r="1"/><circle cx="2" cy="12" r="1"/><circle cx="6" cy="12" r="1"/></g></svg></button><button class="thumb" aria-label="${esc(t.title)} 커버 업로드"></button><div class="f"><input class="ti" aria-label="곡 제목" value="${esc(t.title)}" /><input class="ar mono" aria-label="아티스트" value="${esc(t.artist)}" /></div><button class="x" aria-label="${esc(t.title)} 삭제">${S.armed===t.id?'삭제?':'×'}</button></div>`;
       li.querySelector('.thumb').style.backgroundImage=coverBg(t);
       li.querySelector('.thumb').onclick=()=>pickCover(t);
       const [a,b]=li.querySelectorAll('input');
       a.oninput=()=>{t.title=a.value;const s=sats[i];if(s)s.el.querySelector('span').textContent=a.value;if(i===S.ti)renderNow()};
       b.oninput=()=>{t.artist=b.value;if(i===S.ti)renderNow()};
+      const grip=li.querySelector('.grip');
+      grip.onpointerdown=e=>startDrag(e,li,i);
+      grip.onkeydown=e=>{
+        if(e.key==='ArrowUp'&&i>0){e.preventDefault();moveTrack(i,i-1,true)}
+        else if(e.key==='ArrowDown'&&i<g.tracks.length-1){e.preventDefault();moveTrack(i,i+1,true)}
+      };
       const x=li.querySelector('.x');if(S.armed===t.id)x.classList.add('arm');
       x.onclick=()=>{
         if(S.armed!==t.id){S.armed=t.id;renderList();return}
@@ -639,6 +671,89 @@ function renderList(){
     ol.appendChild(li);
   });
 }
+function scrollParent(el){
+  for(let p=el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight)return p}
+  return null;
+}
+function moveTrack(from,to,focusGrip){
+  const g=G();if(!g||from===to||to<0||to>=g.tracks.length)return;
+  const cur=g.tracks[S.ti];const [t]=g.tracks.splice(from,1);g.tracks.splice(to,0,t);
+  S.ti=Math.max(0,g.tracks.indexOf(cur));S.armed=null;
+  buildSystem();renderList();renderNow();
+  if(focusGrip)$('#list').children[to]?.querySelector('.grip')?.focus();
+}
+function startDrag(e,li,from){
+  if(e.button>0)return;e.preventDefault();
+  const ol=$('#list'),items=[...ol.children],rects=items.map(x=>x.getBoundingClientRect());
+  const r=rects[from],sc=scrollParent(ol),sc0=sc?sc.scrollTop:0,y0=e.clientY,grip=e.currentTarget;
+  let y=y0,to=from,raf=0,done=false;
+  try{grip.setPointerCapture(e.pointerId)}catch{}
+  ol.classList.add('sorting');li.classList.add('dragging');
+  const update=()=>{
+    const dy=y-y0+(sc?sc.scrollTop-sc0:0);
+    li.style.transform=`translateY(${dy}px)`;
+    const c=r.top+r.height/2+dy;
+    to=0;rects.forEach((rc,k)=>{if(k!==from&&rc.top+rc.height/2<c)to++});
+    items.forEach((it,k)=>{
+      if(k===from)return;let s=0;
+      if(from<to&&k>from&&k<=to)s=-r.height;else if(to<from&&k>=to&&k<from)s=r.height;
+      it.style.transform=s?`translateY(${s}px)`:'';
+    });
+  };
+  const loop=()=>{
+    if(done)return;
+    if(sc){const b=sc.getBoundingClientRect(),m=48;let v=0;
+      if(y<b.top+m)v=-Math.ceil((b.top+m-y)/6);else if(y>b.bottom-m)v=Math.ceil((y-(b.bottom-m))/6);
+      if(v){sc.scrollTop+=v;update()}}
+    raf=requestAnimationFrame(loop);
+  };
+  const move=ev=>{y=ev.clientY;update()};
+  const end=()=>{
+    done=true;cancelAnimationFrame(raf);
+    grip.removeEventListener('pointermove',move);grip.removeEventListener('pointerup',end);grip.removeEventListener('pointercancel',end);
+    items.forEach(it=>it.style.transform='');ol.classList.remove('sorting');li.classList.remove('dragging');
+    if(to!==from)moveTrack(from,to);
+  };
+  grip.addEventListener('pointermove',move);grip.addEventListener('pointerup',end);grip.addEventListener('pointercancel',end);
+  raf=requestAnimationFrame(loop);
+}
+/* ---------- title typeface ---------- */
+const FONTS=[
+  {id:'station',name:'STATION',desc:'Geist · Pretendard · Noto Sans JP',tf:"Geist,OrbitalKR,'Noto Sans JP',Pretendard,system-ui,sans-serif",tfc:"OrbitalKR,'Noto Sans JP',Pretendard,sans-serif",css:''},
+  {id:'plex',name:'PLEX',desc:'IBM Plex Sans · KR · JP',tf:"'IBM Plex Sans','IBM Plex Sans KR','IBM Plex Sans JP',sans-serif",tfc:"'IBM Plex Sans KR','IBM Plex Sans JP',sans-serif",css:'family=IBM+Plex+Sans:wght@200;300;400&family=IBM+Plex+Sans+KR:wght@200;300;400&family=IBM+Plex+Sans+JP:wght@200;300;400'},
+  {id:'zen',name:'ZEN',desc:'Zen Kaku Gothic · Gothic A1',tf:"'Zen Kaku Gothic New','Gothic A1',sans-serif",tfc:"'Zen Kaku Gothic New','Gothic A1',sans-serif",css:'family=Zen+Kaku+Gothic+New:wght@300;400&family=Gothic+A1:wght@200;300;400'},
+  {id:'orbit',name:'ORBIT',desc:'Orbit · M PLUS 1 Code',tf:"Orbit,'M PLUS 1 Code',sans-serif",tfc:"Orbit,'M PLUS 1 Code',sans-serif",css:'family=Orbit&family=M+PLUS+1+Code:wght@200..500'},
+  {id:'mincho',name:'MINCHO',desc:'Noto Serif KR · JP',tf:"'Noto Serif KR','Noto Serif JP',serif",tfc:"'Noto Serif KR','Noto Serif JP',serif",css:'family=Noto+Serif+KR:wght@200..500&family=Noto+Serif+JP:wght@200..500'},
+  {id:'terminal',name:'TERMINAL',desc:'Geist Mono · Nanum Coding · M+ Code',tf:"'Geist Mono','Nanum Gothic Coding','M PLUS 1 Code',monospace",tfc:"'Nanum Gothic Coding','M PLUS 1 Code',monospace",css:'family=Nanum+Gothic+Coding&family=M+PLUS+1+Code:wght@200..500'}
+];
+const FONT_KEY='orbital-font';
+const fontBtn=$('#fontBtn'),fontMenu=$('#fontMenu');
+function loadFontCss(p){
+  if(!p.css||document.getElementById('gf-'+p.id))return;
+  const l=document.createElement('link');l.rel='stylesheet';l.id='gf-'+p.id;
+  l.href='https://fonts.googleapis.com/css2?'+p.css+'&display=swap';document.head.appendChild(l);
+}
+function applyFont(id){
+  const p=FONTS.find(f=>f.id===id)||FONTS[0];loadFontCss(p);
+  const rs=document.documentElement.style;rs.setProperty('--tf',p.tf);rs.setProperty('--tfc',p.tfc);
+  fontMenu.querySelectorAll('[role="option"]').forEach(o=>o.setAttribute('aria-selected',String(o.dataset.id===p.id)));
+  try{localStorage.setItem(FONT_KEY,p.id)}catch{}
+}
+function setFontMenu(open){
+  fontMenu.hidden=!open;fontBtn.setAttribute('aria-expanded',String(open));
+  if(open){FONTS.forEach(loadFontCss);(fontMenu.querySelector('[aria-selected="true"]')||fontMenu.querySelector('button')).focus()}
+}
+fontMenu.innerHTML=FONTS.map(f=>`<button type="button" role="option" data-id="${f.id}" aria-selected="false"><span class="fm-k">${f.name}</span><span class="fm-s" style="font-family:${f.tf}">Orbit 궤도 軌道</span><span class="fm-d">${f.desc}</span></button>`).join('');
+fontBtn.onclick=()=>setFontMenu(fontMenu.hidden);
+fontMenu.onclick=e=>{const o=e.target.closest('[role="option"]');if(!o)return;applyFont(o.dataset.id);setFontMenu(false);fontBtn.focus()};
+fontMenu.onkeydown=e=>{
+  const opts=[...fontMenu.querySelectorAll('[role="option"]')],k=opts.indexOf(document.activeElement);
+  if(e.key==='Escape'){e.preventDefault();setFontMenu(false);fontBtn.focus()}
+  else if(e.key==='ArrowDown'){e.preventDefault();opts[(k+1)%opts.length].focus()}
+  else if(e.key==='ArrowUp'){e.preventDefault();opts[(k-1+opts.length)%opts.length].focus()}
+};
+document.addEventListener('pointerdown',e=>{if(!fontMenu.hidden&&!e.target.closest('.fontpick'))setFontMenu(false)});
+{let saved=null;try{saved=localStorage.getItem(FONT_KEY)}catch{}applyFont(saved||'station')}
 function renderNow(){
   const g=G(),t=T();
   $('#hudSector').textContent=g?g.name:'—';
