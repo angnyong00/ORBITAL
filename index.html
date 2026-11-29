@@ -332,6 +332,7 @@ body.locked #app{visibility:hidden;opacity:0}
 .datas{margin-top:10px;font-size:9px;letter-spacing:.12em;color:#4b5462}
 .datas.err{color:var(--warm)}
 @media (max-width:900px){.datab{border-top:0;padding:12px 16px}}
+#ytWrap{position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden}
 </style>
 </head>
 <body class="locked">
@@ -447,6 +448,7 @@ body.locked #app{visibility:hidden;opacity:0}
   </footer>
 </div>
 <input type="file" id="file" accept="image/*" hidden />
+<div id="ytWrap" aria-hidden="true"><div id="ytBox"></div></div>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -647,7 +649,7 @@ function renderNow(){
   $('#system').style.visibility=empty?'hidden':'visible';
   $('.now').style.visibility=empty?'hidden':'visible';
   $('#nowTitle').textContent=t?t.title:'';
-  $('#nowArtist').textContent=t?`${t.artist}  ·  ${g.name}`:'';
+  $('#nowArtist').textContent=t?`${t.artist}  ·  ${g.name}`+(t.yt?'':'  ·  NO AUDIO SOURCE'):'';
   core.style.backgroundImage=coverBg(t);
   $('#pThumb').style.backgroundImage=coverBg(t);
   $('#pTitle').textContent=t?t.title:'—';
@@ -687,8 +689,8 @@ function selectGenre(i,keepFocus){
   if(!keepFocus)renderSectors();else document.querySelectorAll('.sector').forEach((li,k)=>li.classList.toggle('on',k===i));
   renderList();
 }
-function playAt(i){S.ti=i;S.t=0;S.playing=true;renderNow()}
-function next(manual){
+function playAt(i){S.ti=i;S.t=0;S.playing=true;ytReset();renderNow()}
+function next(manual){ytReset();
   const g=G();if(!g||!g.tracks.length)return;const n=g.tracks.length;
   if(S.shuffle&&n>1){let r;do{r=Math.floor(Math.random()*n)}while(r===S.ti);S.ti=r}
   else if(S.ti<n-1)S.ti++;
@@ -696,10 +698,10 @@ function next(manual){
   else{S.playing=false;S.t=0;renderNow();return}
   S.t=0;renderNow();
 }
-function prev(){if(S.t>3){S.t=0;return}const n=G()?.tracks.length||0;if(!n)return;S.ti=(S.ti-1+n)%n;S.t=0;renderNow()}
+function prev(){if(S.t>3){S.t=0;ytSeek(0);return}ytReset();const n=G()?.tracks.length||0;if(!n)return;S.ti=(S.ti-1+n)%n;S.t=0;renderNow()}
 function onEnd(){
-  if(S.repeat==='one'){S.t=0;return}
-  if(!S.auto){S.playing=false;S.t=0;renderPlay();return}
+  if(S.repeat==='one'){S.t=0;ytReset();return}
+  if(!S.auto){S.playing=false;S.t=0;ytReset();renderPlay();return}
   next(false);
 }
 let coverTarget=null;
@@ -725,7 +727,7 @@ $('#bRep').onclick=()=>{S.repeat={off:'all',all:'one',one:'off'}[S.repeat];rende
 $('#bAuto').onclick=()=>{S.auto=!S.auto;renderPlay()};
 const seek=$('#seek'),vol=$('#vol');let seeking=false;
 seek.oninput=()=>{seeking=true;const t=T();if(t){S.t=seek.value/1000*t.dur}};
-seek.onchange=()=>{seeking=false};
+seek.onchange=()=>{seeking=false;ytSeek(S.t)};
 const setVol=()=>{S.vol=+vol.value;vol.style.setProperty('--p',S.vol+'%')};vol.oninput=setVol;setVol();
 
 const memoToggle=$('#memoToggle'),memoPanel=$('#memoPanel'),memoText=$('#memoText'),memoStatus=$('#memoStatus');
@@ -884,6 +886,48 @@ $('#importFile').onchange=async e=>{
   }catch{stat('INVALID FILE',true)}
 };
 
+/* ---------- YouTube player ---------- */
+const YP={ok:false,p:null,loaded:null,vol:-1,last:0,errs:0};
+const ytReal=t=>!!(t&&t.yt&&YP.ok);
+function ytReset(){YP.loaded=null}
+function ytSeek(s){if(YP.ok&&YP.loaded){try{YP.p.seekTo(s,true)}catch{}}}
+function ytErr(){
+  YP.errs++;
+  $('#nowArtist').textContent='재생 불가 영상 · 퍼가기 제한 또는 삭제된 영상이에요';
+  stat('PLAYBACK ERROR',true);
+  const n=G()?.tracks.length||0;
+  if(S.auto&&S.playing&&YP.errs<n)setTimeout(()=>next(false),900);
+  else{S.playing=false;renderPlay()}
+}
+function ytTick(now){
+  if(!YP.ok||now-YP.last<150)return;YP.last=now;
+  const t=T(),id=t&&t.yt||null;
+  try{
+    if(YP.vol!==S.vol){YP.vol=S.vol;YP.p.setVolume(S.vol)}
+    if(!id){if(YP.loaded){YP.p.stopVideo();YP.loaded=null}return}
+    if(YP.loaded!==id){
+      YP.loaded=id;
+      const o={videoId:id,startSeconds:S.t||0};
+      S.playing?YP.p.loadVideoById(o):YP.p.cueVideoById(o);
+      return;
+    }
+    const st=YP.p.getPlayerState();
+    if(S.playing&&(st===2||st===5||st===-1))YP.p.playVideo();
+    else if(!S.playing&&(st===1||st===3))YP.p.pauseVideo();
+    if(st===1){
+      YP.errs=0;
+      if(!seeking)S.t=YP.p.getCurrentTime();
+      const d=YP.p.getDuration();
+      if(d>0&&Math.abs(d-t.dur)>1){t.dur=Math.round(d);$('#tDur').textContent=fmt(t.dur)}
+    }
+  }catch{}
+}
+window.onYouTubeIframeAPIReady=()=>{
+  YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3},
+    events:{onReady:()=>{YP.ok=true},onStateChange:e=>{if(e.data===0)onEnd()},onError:ytErr}});
+};
+{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;document.head.appendChild(s)}
+
 /* ---------- loop ---------- */
 const start=Date.now();
 setInterval(()=>{
@@ -896,7 +940,8 @@ function tick(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   S.warp=Math.max(0,S.warp-dt*1.2);
   const t=T();
-  if(S.playing&&t){S.t+=dt;if(S.t>=t.dur)onEnd()}
+  ytTick(now);
+  if(S.playing&&t&&!ytReal(t)){S.t+=dt;if(S.t>=t.dur)onEnd()}
   if(t){
     $('#tCur').textContent=fmt(S.t);
     if(!seeking)seek.value=S.t/t.dur*1000;
