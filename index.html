@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@200..500&family=Geist+Mono:wght@300..500&family=Noto+Sans+JP:wght@200..500&display=swap" />
 <style>
 @font-face{font-family:OrbitalKR;src:url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Light.woff2) format('woff2');font-weight:100 300;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF;size-adjust:88%}@font-face{font-family:OrbitalKR;src:url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF;size-adjust:88%}@font-face{font-family:OrbitalKR;src:url(https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Medium.woff2) format('woff2');font-weight:500 900;font-display:swap;unicode-range:U+1100-11FF,U+3130-318F,U+A960-A97F,U+AC00-D7AF,U+D7B0-D7FF;size-adjust:88%}
-
 :root{
   --bg:#04060b;
   --line:rgba(190,205,230,.12);
@@ -1027,6 +1026,90 @@ function onResize(){sizeStars();measure()}
 addEventListener('resize',onResize);
 onResize();buildSystem();renderSectors();renderList();renderNow();
 requestAnimationFrame(tick);
+</script>
+<script>
+(()=>{
+const YP={ok:false,p:null,loaded:null,vol:-1,errs:0,failed:false,ended:false};
+const real=t=>!!(t&&t.yt&&YP.ok);
+const reset=()=>{YP.loaded=null};
+const seekTo=s=>{if(YP.ok&&YP.loaded){try{YP.p.seekTo(s,true)}catch{}}};
+const say=(m,e)=>{try{stat(m,e)}catch{}};
+
+/* --- 기존 동작에 끼워넣기 --- */
+const _playAt=playAt,_next=next,_prev=prev,_onEnd=onEnd,_renderNow=renderNow,_renderList=renderList;
+playAt=i=>{reset();_playAt(i)};
+next=m=>{reset();return _next(m)};
+prev=()=>{if(S.t>3){_prev();seekTo(0);return}reset();_prev()};
+onEnd=()=>{if(real(T())&&!YP.ended)return;YP.ended=false;reset();_onEnd()};
+renderNow=()=>{_renderNow();const t=T();if(t&&!t.yt)$('#nowArtist').textContent+='  ·  NO AUDIO SOURCE'};
+$('#seek').addEventListener('change',()=>seekTo(S.t));
+
+/* --- 유튜브 플레이어 (화면에는 안 보이게 숨김) --- */
+const wrap=document.createElement('div');
+wrap.style.cssText='position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden';
+wrap.innerHTML='<div id="ytBox"></div>';document.body.appendChild(wrap);
+function onErr(e){
+  YP.errs++;const file=location.protocol==='file:'&&e.data===153;
+  $('#nowArtist').textContent=file?'파일로 직접 연 상태에선 재생이 막혀요 · 배포된 주소에서 열어보세요':'재생 불가 영상 · 퍼가기 제한 또는 삭제된 영상이에요';
+  say('PLAYBACK ERROR',true);
+  const n=G()?.tracks.length||0;
+  if(S.auto&&S.playing&&YP.errs<n&&!file)setTimeout(()=>next(false),900);else{S.playing=false;renderPlay()}
+}
+window.onYouTubeIframeAPIReady=()=>{
+  YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3},
+    events:{onReady:()=>{YP.ok=true},onStateChange:e=>{if(e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
+};
+{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;
+ s.onerror=()=>{YP.failed=true;say('YOUTUBE BLOCKED',true)};document.head.appendChild(s)}
+
+setInterval(()=>{
+  const t=T(),id=t&&t.yt||null;
+  if(!YP.ok){if(id&&S.playing&&YP.failed)$('#nowArtist').textContent='YouTube를 불러오지 못했어요 · 광고 차단/네트워크를 확인하세요';return}
+  try{
+    if(YP.vol!==S.vol){YP.vol=S.vol;YP.p.setVolume(S.vol)}
+    if(!id){if(YP.loaded){YP.p.stopVideo();YP.loaded=null}return}
+    if(YP.loaded!==id){
+      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0)};
+      S.playing?YP.p.loadVideoById(o):YP.p.cueVideoById(o);return;
+    }
+    const st=YP.p.getPlayerState();
+    if(S.playing&&(st===2||st===5||st===-1))YP.p.playVideo();
+    else if(!S.playing&&(st===1||st===3))YP.p.pauseVideo();
+    if(st===1){
+      YP.errs=0;if(!seeking)S.t=YP.p.getCurrentTime();
+      const d=YP.p.getDuration();
+      if(d>0&&Math.abs(d-t.dur)>1){t.dur=Math.round(d);$('#tDur').textContent=fmt(t.dur)}
+    }
+  }catch{}
+},150);
+
+/* --- 편집모드: 곡마다 링크 입력칸 --- */
+const css=document.createElement('style');
+css.textContent='.trk .ed input.lk{font:10px "Geist Mono",monospace;color:#6f93c9;letter-spacing:.02em}.trk .ed input.lk.bad{border-color:var(--warm)}.trk .ed input.lk::placeholder{color:#4b5462}';
+document.head.appendChild(css);
+renderList=()=>{
+  _renderList();
+  if(S.mode!=='edit')return;
+  const g=G();if(!g)return;
+  document.querySelectorAll('#list .trk').forEach((li,i)=>{
+    const t=g.tracks[i],f=li.querySelector('.f');if(!t||!f)return;
+    const inp=document.createElement('input');
+    inp.className='lk';inp.placeholder='YouTube 링크 붙여넣기';inp.setAttribute('aria-label','유튜브 링크');
+    inp.value=t.yt?'https://youtu.be/'+t.yt:'';
+    inp.oninput=()=>{
+      const v=inp.value.trim();
+      if(!v){inp.classList.remove('bad');if(t.yt){t.yt=null;if(i===S.ti)renderNow()}return}
+      const id=ytId(v);
+      if(!id){inp.classList.add('bad');return}
+      inp.classList.remove('bad');
+      if(id!==t.yt){t.yt=id;if(i===S.ti){S.t=0;reset();renderNow()}}
+    };
+    f.appendChild(inp);
+  });
+};
+renderList();renderNow();
+})();
+
 </script>
 </body>
 </html>
