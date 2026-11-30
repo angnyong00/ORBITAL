@@ -359,6 +359,18 @@ body.locked #app{visibility:hidden;opacity:0}
 .datas{margin-top:10px;font-size:9px;letter-spacing:.12em;color:#4b5462}
 .datas.err{color:var(--warm)}
 @media (max-width:900px){.datab{border-top:0;padding:12px 16px}}
+.crop-bg{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,3,7,.82);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.crop-box{width:min(340px,100%);padding:20px;background:rgba(8,12,20,.96);border:1px solid var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.7);display:flex;flex-direction:column;align-items:center;gap:14px}
+.crop-k{align-self:flex-start;font-size:10px;letter-spacing:.24em;color:var(--mute)}
+.crop-stage{position:relative;width:280px;height:280px;overflow:hidden;background:#000;touch-action:none;cursor:grab}
+.crop-img{position:absolute;left:50%;top:50%;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none;transform-origin:center}
+.crop-ring{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:50%;box-shadow:0 0 0 400px rgba(4,6,11,.68);border:1px solid var(--ice)}
+.crop-z{display:flex;align-items:center;gap:12px;width:100%;font-size:9px;letter-spacing:.2em;color:var(--mute)}
+.crop-h{font-size:11px;color:var(--mute);text-align:center}
+.crop-btn{display:flex;gap:8px;justify-content:flex-end;width:100%}
+.plus.on{border-color:var(--ice);color:var(--ice)}
+.crop-z input[type=range]::-webkit-slider-thumb{opacity:1;width:11px;height:11px;margin-top:-5px}
+.crop-z input[type=range]::-moz-range-thumb{width:11px;height:11px}
 </style>
 </head>
 <body class="locked">
@@ -822,9 +834,49 @@ let coverTarget=null;
 function pickCover(t){coverTarget=t;$('#file').value='';$('#file').click()}
 $('#file').onchange=e=>{
   const f=e.target.files[0];if(!f||!coverTarget)return;
-  const tg=coverTarget;
-  shrinkImage(f,480).then(u=>{tg.cover=u;renderList();renderNow()}).catch(()=>{tg.cover=URL.createObjectURL(f);renderList();renderNow()});
+  openCropper(f,coverTarget);
 };
+/* ---------- cover cropper ---------- */
+function openCropper(file,tg){
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onerror=()=>{URL.revokeObjectURL(url);alert('이 이미지는 불러올 수 없어요. JPG나 PNG 파일로 다시 시도해주세요.')};
+  img.onload=()=>{
+    const Z=280,w=img.naturalWidth,h=img.naturalHeight,s0=Math.max(Z/w,Z/h);
+    let z=1,ox=0,oy=0,d=null;
+    const m=document.createElement('div');m.className='crop-bg';
+    m.innerHTML='<div class="crop-box" role="dialog" aria-modal="true" aria-label="커버 자르기"><p class="mono crop-k">COVER CROP</p><div class="crop-stage"><div class="crop-ring"></div></div><label class="mono crop-z">ZOOM<input type="range" min="1" max="4" step="0.01" value="1" aria-label="확대"></label><p class="crop-h">드래그로 위치 · 슬라이더나 마우스 휠로 크기<br>동그라미 안쪽이 커버로 쓰여요</p><div class="crop-btn"><button type="button" class="plus" data-a="no">CANCEL</button>'+(tg.cover?'<button type="button" class="plus" data-a="rm">REMOVE</button>':'')+'<button type="button" class="plus on" data-a="ok">APPLY</button></div></div>';
+    const st=m.querySelector('.crop-stage'),zr=m.querySelector('input');
+    img.className='crop-img';img.style.cssText='width:'+w+'px;height:'+h+'px;margin:'+(-h/2)+'px 0 0 '+(-w/2)+'px';
+    st.insertBefore(img,st.firstChild);
+    const draw=()=>{
+      const s=s0*z,mx=Math.max(0,(w*s-Z)/2),my=Math.max(0,(h*s-Z)/2);
+      ox=Math.min(mx,Math.max(-mx,ox));oy=Math.min(my,Math.max(-my,oy));
+      img.style.transform='translate('+ox+'px,'+oy+'px) scale('+s+')';
+    };
+    const close=()=>{m.remove();URL.revokeObjectURL(url)};
+    const apply=()=>{
+      draw();const s=s0*z,sw=Z/s,c=document.createElement('canvas');c.width=c.height=480;
+      const g=c.getContext('2d');g.fillStyle='#0a101c';g.fillRect(0,0,480,480);
+      g.drawImage(img,w/2+(-Z/2-ox)/s,h/2+(-Z/2-oy)/s,sw,sw,0,0,480,480);
+      tg.cover=c.toDataURL('image/jpeg',.88);close();renderList();renderNow();
+    };
+    st.onpointerdown=e=>{d={x:e.clientX,y:e.clientY,ox,oy};st.setPointerCapture(e.pointerId)};
+    st.onpointermove=e=>{if(!d)return;ox=d.ox+e.clientX-d.x;oy=d.oy+e.clientY-d.y;draw()};
+    st.onpointerup=st.onpointercancel=()=>{d=null};
+    st.onwheel=e=>{e.preventDefault();z=Math.min(4,Math.max(1,z*(e.deltaY<0?1.06:.94)));zr.value=z;draw()};
+    zr.oninput=()=>{z=+zr.value;draw()};
+    m.onclick=e=>{
+      if(e.target===m)return close();
+      const a=e.target.closest('[data-a]');if(!a)return;
+      if(a.dataset.a==='ok')apply();
+      else if(a.dataset.a==='rm'){tg.cover=null;close();renderList();renderNow()}
+      else close();
+    };
+    m.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')close();else if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();apply()}});
+    document.body.appendChild(m);draw();m.querySelector('[data-a="ok"]').focus();
+  };
+  img.src=url;
+}
 core.onclick=()=>{if(S.mode==='edit'&&T())pickCover(T());else if(T()){S.playing=!S.playing;renderPlay()}};
 
 document.querySelectorAll('.modes button').forEach(b=>b.onclick=()=>{
