@@ -1105,7 +1105,7 @@ document.addEventListener('click',()=>setTimeout(sync,0),true);
 
 /* --- 유튜브 플레이어 (화면에는 안 보이게 숨김) --- */
 const wrap=document.createElement('div');
-wrap.style.cssText='position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:0;pointer-events:none;z-index:-1;overflow:hidden';
+wrap.style.cssText='position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:0;overflow:hidden';
 wrap.innerHTML='<div id="ytBox"></div>';document.body.appendChild(wrap);
 function onErr(e){
   YP.errs++;const file=location.protocol==='file:'&&e.data===153;
@@ -1129,7 +1129,7 @@ function sync(){
     if(YP.vol!==S.vol){YP.vol=S.vol;YP.p.setVolume(S.vol)}
     if(!id){if(YP.loaded){YP.p.stopVideo();YP.loaded=null}return}
     if(YP.loaded!==id){
-      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0),suggestedQuality:'tiny'};
+      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0)};
       S.playing?YP.p.loadVideoById(o):YP.p.cueVideoById(o);return;
     }
     const st=YP.p.getPlayerState();
