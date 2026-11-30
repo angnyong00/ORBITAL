@@ -4,6 +4,12 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex,nofollow" />
+<link rel="preconnect" href="https://www.youtube.com" crossorigin />
+<link rel="preconnect" href="https://i.ytimg.com" crossorigin />
+<link rel="preconnect" href="https://www.google.com" crossorigin />
+<link rel="dns-prefetch" href="https://googlevideo.com" />
+<script>window.__ytReady=false;window.onYouTubeIframeAPIReady=function(){window.__ytReady=true;if(window.__ytInit)window.__ytInit()};</script>
+<script src="https://www.youtube.com/iframe_api" async onerror="window.__ytFail=true"></script>
 <title>ORBITAL — Personal Playlist Station</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1089,12 +1095,13 @@ const say=(m,e)=>{try{stat(m,e)}catch{}};
 
 /* --- 기존 동작에 끼워넣기 --- */
 const _playAt=playAt,_next=next,_prev=prev,_onEnd=onEnd,_renderNow=renderNow,_renderList=renderList;
-playAt=i=>{reset();_playAt(i)};
-next=m=>{reset();return _next(m)};
-prev=()=>{if(S.t>3){_prev();seekTo(0);return}reset();_prev()};
+playAt=i=>{reset();_playAt(i);sync()};
+next=m=>{reset();const r=_next(m);sync();return r};
+prev=()=>{if(S.t>3){_prev();seekTo(0);return}reset();_prev();sync()};
 onEnd=()=>{if(real(T())&&!YP.ended)return;YP.ended=false;reset();_onEnd()};
 renderNow=()=>{_renderNow();const t=T();if(t&&!t.yt)$('#nowArtist').textContent+='  ·  NO AUDIO SOURCE'};
 $('#seek').addEventListener('change',()=>seekTo(S.t));
+document.addEventListener('click',()=>setTimeout(sync,0),true);
 
 /* --- 유튜브 플레이어 (화면에는 안 보이게 숨김) --- */
 const wrap=document.createElement('div');
@@ -1107,21 +1114,22 @@ function onErr(e){
   const n=G()?.tracks.length||0;
   if(S.auto&&S.playing&&YP.errs<n&&!file)setTimeout(()=>next(false),900);else{S.playing=false;renderPlay()}
 }
-window.onYouTubeIframeAPIReady=()=>{
-  YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3},
-    events:{onReady:()=>{YP.ok=true},onStateChange:e=>{if(e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
-};
-{const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.async=true;
- s.onerror=()=>{YP.failed=true;say('YOUTUBE BLOCKED',true)};document.head.appendChild(s)}
+function initYT(){
+  YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3,enablejsapi:1},
+    events:{onReady:()=>{YP.ok=true;sync()},onStateChange:e=>{if(e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
+}
+if(window.__ytReady&&window.YT&&YT.Player)initYT();else window.__ytInit=initYT;
+if(window.__ytFail){YP.failed=true;say('YOUTUBE BLOCKED',true)}
 
-setInterval(()=>{
+function sync(){
   const t=T(),id=t&&t.yt||null;
-  if(!YP.ok){if(id&&S.playing&&YP.failed)$('#nowArtist').textContent='YouTube를 불러오지 못했어요 · 광고 차단/네트워크를 확인하세요';return}
+  if(window.__ytFail&&!YP.failed){YP.failed=true;say('YOUTUBE BLOCKED',true)}
+  if(!YP.ok){if(id&&S.playing&&!YP.failed)S.t=0;if(id&&S.playing&&YP.failed)$('#nowArtist').textContent='YouTube를 불러오지 못했어요 · 광고 차단/네트워크를 확인하세요';return}
   try{
     if(YP.vol!==S.vol){YP.vol=S.vol;YP.p.setVolume(S.vol)}
     if(!id){if(YP.loaded){YP.p.stopVideo();YP.loaded=null}return}
     if(YP.loaded!==id){
-      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0)};
+      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0),suggestedQuality:'tiny'};
       S.playing?YP.p.loadVideoById(o):YP.p.cueVideoById(o);return;
     }
     const st=YP.p.getPlayerState();
@@ -1133,7 +1141,8 @@ setInterval(()=>{
       if(d>0&&Math.abs(d-t.dur)>1){t.dur=Math.round(d);$('#tDur').textContent=fmt(t.dur)}
     }
   }catch{}
-},150);
+}
+setInterval(sync,100);
 
 /* --- 편집모드: 곡마다 링크 입력칸 --- */
 const css=document.createElement('style');
