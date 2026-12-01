@@ -441,7 +441,7 @@ body.locked #app{visibility:hidden;opacity:0}
     <ul id="sectors"></ul>
     <div class="datab"><span class="datak mono">DATA</span><div class="datarow"><button class="plus" id="bExport" type="button">EXPORT</button><button class="plus" id="bImport" type="button">IMPORT</button></div><p class="datas mono" id="dataStat">AUTO-SAVE ON</p></div>
   </aside>
-  <input type="file" id="importFile" accept="application/json,.json" hidden />
+  <input type="file" id="importFile" hidden />
 
   <main class="stage" id="stage">
     <svg id="orbits" aria-hidden="true"></svg>
@@ -1021,7 +1021,7 @@ function shrinkImage(file,size){return new Promise((res,rej)=>{
 })}
 function serialize(){return{app:'orbital',version:1,genres:S.genres.map(g=>({name:g.name,tracks:g.tracks.map(t=>({title:t.title,artist:t.artist,yt:t.yt||null,dur:t.dur,cover:(t.cover&&t.cover.startsWith('data:'))?t.cover:null}))})),memo:memoText.value}}
 function parseData(o){
-  if(!o||o.app!=='orbital'||!Array.isArray(o.genres))throw new Error('bad file');
+  if(!o||!Array.isArray(o.genres))throw new Error('백업 파일 형식이 아니에요 (genres 없음)');
   const str=(v,n)=>String(v??'').slice(0,n);
   const genres=o.genres.slice(0,50).map(g=>({id:uid(),name:str(g.name,60)||'Untitled',tracks:(Array.isArray(g.tracks)?g.tracks:[]).slice(0,500).map(t=>({
     id:uid(),yt:/^[\w-]{11}$/.test(t.yt)?t.yt:null,title:str(t.title,200)||'Untitled',artist:str(t.artist,120)||'Unknown',
@@ -1054,12 +1054,17 @@ $('#bImport').onclick=()=>{const f=$('#importFile');f.value='';f.click()};
 $('#importFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    const r=parseData(JSON.parse(await f.text()));
+    let txt=await f.text();
+    txt=txt.replace(/^\uFEFF/,'').trim();
+    const a=txt.indexOf('{'),b=txt.lastIndexOf('}');
+    if(a<0||b<a)throw new Error('파일 내용이 비어있거나 JSON이 아니에요 (크기 '+f.size+'B)');
+    let o;try{o=JSON.parse(txt.slice(a,b+1))}catch(er){throw new Error('파일이 깨졌거나 일부만 받아졌어요 (크기 '+f.size+'B)')}
+    const r=parseData(o);
     if(!confirm('백업 파일을 불러올까요?\n지금 목록은 덮어써져요. (장르 '+r.genres.length+'개)'))return;
     S.genres=r.genres;S.gi=0;S.ti=0;S.t=0;S.playing=false;S.armed=null;
     memoText.value=r.memo;try{localStorage.setItem(memoKey,r.memo)}catch{}
     renderAll(true);persist();stat('IMPORTED '+hhmm());
-  }catch{stat('INVALID FILE',true)}
+  }catch(er){stat('INVALID FILE',true);alert('불러오기 실패: '+(er&&er.message||er))}
 };
 
 /* ---------- loop ---------- */
