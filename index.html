@@ -1087,7 +1087,7 @@ requestAnimationFrame(tick);
 </script>
 <script>
 (()=>{
-const YP={ok:false,p:null,loaded:null,vol:-1,errs:0,failed:false,ended:false};
+const YP={ok:false,p:null,q:null,qok:false,qid:null,pick:null,loaded:null,vol:-1,errs:0,failed:false,ended:false};
 const real=t=>!!(t&&t.yt&&YP.ok);
 const reset=()=>{YP.loaded=null};
 const seekTo=s=>{if(YP.ok&&YP.loaded){try{YP.p.seekTo(s,true)}catch{}}};
@@ -1096,7 +1096,9 @@ const say=(m,e)=>{try{stat(m,e)}catch{}};
 /* --- 기존 동작에 끼워넣기 --- */
 const _playAt=playAt,_next=next,_prev=prev,_onEnd=onEnd,_renderNow=renderNow,_renderList=renderList;
 playAt=i=>{reset();_playAt(i);sync()};
-next=m=>{reset();const r=_next(m);sync();return r};
+next=m=>{reset();const g=G(),pi=YP.pick;
+  if(S.shuffle&&pi!=null&&g&&pi!==S.ti&&g.tracks[pi]){S.ti=pi;S.t=0;YP.pick=null;renderNow();sync();return}
+  YP.pick=null;const r=_next(m);sync();return r};
 prev=()=>{if(S.t>3){_prev();seekTo(0);return}reset();_prev();sync()};
 onEnd=()=>{if(real(T())&&!YP.ended)return;YP.ended=false;reset();_onEnd()};
 renderNow=()=>{_renderNow();const t=T();if(t&&!t.yt)$('#nowArtist').textContent+='  ·  NO AUDIO SOURCE'};
@@ -1107,13 +1109,11 @@ document.addEventListener('click',()=>setTimeout(sync,0),true);
 const wrap=document.createElement('div');
 wrap.style.cssText='position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:0;overflow:hidden';
 wrap.innerHTML='<div id="ytBox"></div>';document.body.appendChild(wrap);
-const dbg=document.createElement('div');
-dbg.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;font:11px monospace;color:#9fd;background:rgba(0,0,0,.75);padding:4px 6px;max-width:92vw;pointer-events:none;white-space:pre-wrap';
-document.body.appendChild(dbg);
-let T0=0,LOG=[];
-const NM={'-1':'unstarted','0':'ended','1':'PLAYING','2':'paused','3':'buffering','5':'cued'};
-const dlog=m=>{LOG.push(m);if(LOG.length>9)LOG.shift();dbg.textContent='[DEBUG] '+LOG.join('\n')};
+const wrap2=document.createElement('div');
+wrap2.style.cssText='position:fixed;right:200px;bottom:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:0;overflow:hidden';
+wrap2.innerHTML='<div id="ytBox2"></div>';document.body.appendChild(wrap2);
 function onErr(e){
+  if(e&&e.target&&e.target!==YP.p){YP.qid=null;return}
   YP.errs++;const file=location.protocol==='file:'&&e.data===153;
   $('#nowArtist').textContent=file?'파일로 직접 연 상태에선 재생이 막혀요 · 배포된 주소에서 열어보세요':'재생 불가 영상 · 퍼가기 제한 또는 삭제된 영상이에요';
   say('PLAYBACK ERROR',true);
@@ -1121,8 +1121,11 @@ function onErr(e){
   if(S.auto&&S.playing&&YP.errs<n&&!file)setTimeout(()=>next(false),900);else{S.playing=false;renderPlay()}
 }
 function initYT(){
-  YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3,enablejsapi:1},
-    events:{onReady:()=>{YP.ok=true;sync()},onStateChange:e=>{dlog((NM[e.data]||e.data)+' @'+Math.round(performance.now()-T0)+'ms');if(e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
+  const pv={playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3,enablejsapi:1};
+  YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:pv,
+    events:{onReady:()=>{YP.ok=true;sync()},onStateChange:e=>{if(e.target===YP.p&&e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
+  YP.q=new YT.Player('ytBox2',{width:200,height:200,playerVars:pv,
+    events:{onReady:()=>{YP.qok=true},onStateChange:e=>{if(e.target===YP.p&&e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
 }
 if(window.__ytReady&&window.YT&&YT.Player)initYT();else window.__ytInit=initYT;
 if(window.__ytFail){YP.failed=true;say('YOUTUBE BLOCKED',true)}
@@ -1134,8 +1137,16 @@ function sync(){
   try{
     if(YP.vol!==S.vol){YP.vol=S.vol;YP.p.setVolume(S.vol)}
     if(!id){if(YP.loaded){YP.p.stopVideo();YP.loaded=null}return}
+    if(YP.loaded!==id&&YP.qok&&YP.qid===id){
+      const old=YP.p;YP.p=YP.q;YP.q=old;YP.qid=null;YP.loaded=id;
+      try{old.stopVideo()}catch{}
+      YP.p.setVolume(S.vol);YP.vol=S.vol;
+      if(S.t>1)YP.p.seekTo(S.t,true);
+      if(S.playing)YP.p.playVideo();
+      return;
+    }
     if(YP.loaded!==id){
-      YP.loaded=id;T0=performance.now();LOG=[];dlog('load '+id);const o={videoId:id,startSeconds:Math.floor(S.t||0)};
+      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0)};
       S.playing?YP.p.loadVideoById(o):YP.p.cueVideoById(o);return;
     }
     const st=YP.p.getPlayerState();
@@ -1145,8 +1156,20 @@ function sync(){
       YP.errs=0;if(!seeking)S.t=YP.p.getCurrentTime();
       const d=YP.p.getDuration();
       if(d>0&&Math.abs(d-t.dur)>1){t.dur=Math.round(d);$('#tDur').textContent=fmt(t.dur)}
+      preload();
     }
   }catch{}
+}
+function preload(){
+  if(!YP.qok)return;
+  const g=G();if(!g)return;const n=g.tracks.length;if(n<2)return;
+  let ni=-1;
+  if(S.shuffle){
+    if(YP.pick==null||YP.pick===S.ti||!g.tracks[YP.pick]){let r;do{r=Math.floor(Math.random()*n)}while(r===S.ti);YP.pick=r}
+    ni=YP.pick;
+  }else{ni=S.ti+1;if(ni>=n)ni=S.repeat==='all'?0:-1}
+  const nt=ni>=0&&g.tracks[ni];if(!nt||!nt.yt||nt.yt===YP.qid)return;
+  try{YP.q.cueVideoById({videoId:nt.yt});YP.qid=nt.yt}catch{}
 }
 setInterval(sync,100);
 
