@@ -861,10 +861,10 @@ function openCropper(file,tg){
     };
     const close=()=>{m.remove();URL.revokeObjectURL(url)};
     const apply=()=>{
-      draw();const s=s0*z,sw=Z/s,c=document.createElement('canvas');c.width=c.height=480;
-      const g=c.getContext('2d');g.fillStyle='#0a101c';g.fillRect(0,0,480,480);
-      g.drawImage(img,w/2+(-Z/2-ox)/s,h/2+(-Z/2-oy)/s,sw,sw,0,0,480,480);
-      tg.cover=c.toDataURL('image/jpeg',.88);close();renderList();renderNow();
+      draw();const s=s0*z,sw=Z/s,c=document.createElement('canvas');c.width=c.height=300;
+      const g=c.getContext('2d');g.fillStyle='#0a101c';g.fillRect(0,0,300,300);
+      g.drawImage(img,w/2+(-Z/2-ox)/s,h/2+(-Z/2-oy)/s,sw,sw,0,0,300,300);
+      tg.cover=c.toDataURL('image/jpeg',.72);close();renderList();renderNow();
     };
     st.onpointerdown=e=>{d={x:e.clientX,y:e.clientY,ox,oy};st.setPointerCapture(e.pointerId)};
     st.onpointermove=e=>{if(!d)return;ox=d.ox+e.clientX-d.x;oy=d.oy+e.clientY-d.y;draw()};
