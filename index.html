@@ -1107,12 +1107,6 @@ document.addEventListener('click',()=>setTimeout(sync,0),true);
 const wrap=document.createElement('div');
 wrap.style.cssText='position:fixed;right:0;bottom:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:0;overflow:hidden';
 wrap.innerHTML='<div id="ytBox"></div>';document.body.appendChild(wrap);
-const dbg=document.createElement('div');
-dbg.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;font:11px monospace;color:#9fd;background:rgba(0,0,0,.75);padding:4px 6px;max-width:92vw;pointer-events:none;white-space:pre-wrap';
-document.body.appendChild(dbg);
-let T0=0,LOG=[];
-const NM={'-1':'unstarted','0':'ended','1':'PLAYING','2':'paused','3':'buffering','5':'cued'};
-const dlog=m=>{LOG.push(m);if(LOG.length>9)LOG.shift();dbg.textContent='[DEBUG] '+LOG.join('\n')};
 function onErr(e){
   YP.errs++;const file=location.protocol==='file:'&&e.data===153;
   $('#nowArtist').textContent=file?'파일로 직접 연 상태에선 재생이 막혀요 · 배포된 주소에서 열어보세요':'재생 불가 영상 · 퍼가기 제한 또는 삭제된 영상이에요';
@@ -1122,7 +1116,7 @@ function onErr(e){
 }
 function initYT(){
   YP.p=new YT.Player('ytBox',{width:200,height:200,playerVars:{playsinline:1,controls:0,disablekb:1,rel:0,fs:0,iv_load_policy:3,enablejsapi:1},
-    events:{onReady:()=>{YP.ok=true;sync()},onStateChange:e=>{dlog((NM[e.data]||e.data)+' @'+Math.round(performance.now()-T0)+'ms');if(e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
+    events:{onReady:()=>{YP.ok=true;sync()},onStateChange:e=>{if(e.data===0){YP.ended=true;onEnd()}},onError:onErr}});
 }
 if(window.__ytReady&&window.YT&&YT.Player)initYT();else window.__ytInit=initYT;
 if(window.__ytFail){YP.failed=true;say('YOUTUBE BLOCKED',true)}
@@ -1135,7 +1129,7 @@ function sync(){
     if(YP.vol!==S.vol){YP.vol=S.vol;YP.p.setVolume(S.vol)}
     if(!id){if(YP.loaded){YP.p.stopVideo();YP.loaded=null}return}
     if(YP.loaded!==id){
-      YP.loaded=id;T0=performance.now();LOG=[];dlog('load '+id);const o={videoId:id,startSeconds:Math.floor(S.t||0)};
+      YP.loaded=id;const o={videoId:id,startSeconds:Math.floor(S.t||0)};
       S.playing?YP.p.loadVideoById(o):YP.p.cueVideoById(o);return;
     }
     const st=YP.p.getPlayerState();
