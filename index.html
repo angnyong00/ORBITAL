@@ -559,15 +559,18 @@ function drawStars(dt,now){
 const stage=$('#stage'),svg=$('#orbits'),core=$('#core');
 let W=0,H=0,CX=0,CY=0,CR=0,radii=[],sats=[],ringEls=[],progEl,progBg,crossEl,lblEls=[];
 const SPEED=[.11,.07,.045];
+const MAXSAT=12; /* 궤도에 보이는 곡 수 (플리 맨 위부터). 바꾸고 싶으면 이 숫자만 수정 */
 function measure(){const r=stage.getBoundingClientRect();W=r.width;H=r.height;CR=Math.max(40,Math.min(92,Math.min(W,H)*.12));}
 function buildSystem(){
-  const g=G();const n=g?g.tracks.length:0;
+  const g=G();const total=g?g.tracks.length:0;const n=Math.min(total,MAXSAT);
   const rings=Math.min(3,Math.max(1,Math.ceil(n/2.5)));
   const per=Array(rings).fill(0);for(let i=0;i<n;i++)per[i%rings]++;
   const k=Array(rings).fill(0);
   $('#sats').innerHTML='';
-  sats=(g?g.tracks:[]).map((t,i)=>{
-    const r=i%rings,j=k[r]++;
+  const idx=[];for(let q=0;q<n;q++)idx.push(q);
+  if(total>MAXSAT&&S.ti>=MAXSAT)idx[MAXSAT-1]=S.ti; /* 13번째 이후 곡이 재생되면 마지막 자리에 표시 */
+  sats=idx.map((i,pos)=>{const t=g.tracks[i];
+    const r=pos%rings,j=k[r]++;
     const el=document.createElement('button');el.className='sat';el.setAttribute('aria-label',`${t.title} 재생`);
     el.innerHTML=`<i></i><span class="mono">${esc(t.title)}</span>`;
     el.onclick=()=>playAt(i);
@@ -588,7 +591,7 @@ function buildSystem(){
   progBg=document.createElementNS(ns,'circle');progBg.setAttribute('fill','none');progBg.setAttribute('stroke','rgba(190,205,230,.1)');svg.appendChild(progBg);
   progEl=document.createElementNS(ns,'circle');progEl.setAttribute('fill','none');progEl.setAttribute('stroke','#a9c8ff');progEl.setAttribute('stroke-width','1');progEl.setAttribute('stroke-linecap','round');svg.appendChild(progEl);
   S.rings=rings;
-  $('#hudCount').textContent=String(n).padStart(2,'0');
+  $('#hudCount').textContent=String(total).padStart(2,'0');
   $('#hudOrb').textContent=`${rings} ORBIT${rings>1?'S':''}`;
 }
 function frameSystem(dt){
@@ -665,7 +668,7 @@ function renderList(){
       li.querySelector('.thumb').style.backgroundImage=coverBg(t);
       li.querySelector('.thumb').onclick=()=>pickCover(t);
       const [a,b]=li.querySelectorAll('input');
-      a.oninput=()=>{t.title=a.value;const s=sats[i];if(s)s.el.querySelector('span').textContent=a.value;if(i===S.ti)renderNow()};
+      a.oninput=()=>{t.title=a.value;const s=sats.find(x=>x.i===i);if(s)s.el.querySelector('span').textContent=a.value;if(i===S.ti)renderNow()};
       b.oninput=()=>{t.artist=b.value;if(i===S.ti)renderNow()};
       const grip=li.querySelector('.grip');
       grip.onpointerdown=e=>startDrag(e,li,i);
@@ -787,6 +790,7 @@ function renderNow(){
   $('#pTitle').textContent=t?t.title:'—';
   $('#pArtist').textContent=t?t.artist:'';
   $('#tDur').textContent=t?fmt(t.dur):'0:00';
+  {const need=S.ti>=MAXSAT?!sats.some(s=>s.i===S.ti):sats.some(s=>s.i>=MAXSAT);if(need&&g)buildSystem()}
   sats.forEach(s=>s.el.classList.toggle('cur',s.i===S.ti));
   document.querySelectorAll('#list .trk').forEach((li,i)=>li.classList.toggle('cur',i===S.ti));
   renderPlay();
