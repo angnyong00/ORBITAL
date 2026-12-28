@@ -121,26 +121,27 @@ body.edit .core .editcov{display:flex}
 .now h1{font-weight:200;font-size:clamp(28px,4.4vw,54px);letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
 .now p{font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
 /* ---- 가사 이펙트 ---- */
-.lyr .lyfx{display:none;position:absolute;inset:-28px -34px;pointer-events:none;z-index:-1}
+.lyr .lyfx{display:none;position:absolute;inset:-34px -44px;pointer-events:none;z-index:-1}
 .lyr[data-fx="stardust"] .lyfx{display:block}
-.lyr .lyfx i{position:absolute;border-radius:50%;background:#dfe9ff;box-shadow:0 0 6px 1px rgba(169,200,255,.8);opacity:0;animation:lyTw var(--d,4s) ease-in-out var(--l,0s) infinite}
-@keyframes lyTw{0%{opacity:0;transform:translateY(6px) scale(.6)}45%{opacity:.95;transform:translateY(-4px) scale(1)}100%{opacity:0;transform:translateY(-16px) scale(.6)}}
-.lyr[data-fx="glow"] .lyb>div.o{animation:lyGlow 4.4s ease-in-out infinite}
-.lyr[data-fx="glow"] .lyb>div.t{animation:lyGlowT 4.4s ease-in-out infinite}
-@keyframes lyGlow{0%,100%{text-shadow:0 0 3px color-mix(in srgb,currentColor 12%,transparent)}50%{text-shadow:0 0 6px color-mix(in srgb,currentColor 55%,transparent),0 0 20px color-mix(in srgb,currentColor 38%,transparent)}}
-@keyframes lyGlowT{0%,100%{text-shadow:none}50%{text-shadow:0 0 10px color-mix(in srgb,currentColor 35%,transparent)}}
-.lyr[data-fx="rise"] .lyb>div{animation:lyRise 1s cubic-bezier(.2,.7,.2,1) both}
-.lyr[data-fx="rise"] .lyb>div:nth-child(2){animation-delay:.14s}.lyr[data-fx="rise"] .lyb>div:nth-child(3){animation-delay:.28s}
-.lyr[data-fx="rise"] .lyb>div:nth-child(4){animation-delay:.42s}.lyr[data-fx="rise"] .lyb>div:nth-child(5){animation-delay:.56s}
-.lyr[data-fx="rise"] .lyb>div:nth-child(6){animation-delay:.7s}.lyr[data-fx="rise"] .lyb>div:nth-child(n+7){animation-delay:.84s}
+.lyr .lyfx i{position:absolute;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(169,200,255,.9);opacity:0;animation:lyTw var(--d,4s) ease-in-out var(--l,0s) infinite}
+@keyframes lyTw{0%{opacity:0;transform:translateY(8px) scale(.5)}40%{opacity:1;transform:translateY(-6px) scale(1)}100%{opacity:0;transform:translateY(-28px) scale(.5)}}
+.lyr[data-fx="glow"] .lyb>div.o{animation:lyGlow 3.6s ease-in-out infinite}
+.lyr[data-fx="glow"] .lyb>div.t{animation:lyGlowT 3.6s ease-in-out infinite}
+@keyframes lyGlow{0%,100%{filter:drop-shadow(0 0 1px currentColor)}50%{filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 14px currentColor)}}
+@keyframes lyGlowT{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px currentColor)}}
+.lyr[data-fx="rise"] .lyb>div{animation:lyRise 1s cubic-bezier(.2,.7,.2,1) var(--rd,0s) both,lyFloat 5s ease-in-out calc(1s + var(--rd,0s)) infinite alternate}
+.lyr[data-fx="rise"] .lyb>div:nth-child(2){--rd:.14s}.lyr[data-fx="rise"] .lyb>div:nth-child(3){--rd:.28s}
+.lyr[data-fx="rise"] .lyb>div:nth-child(4){--rd:.42s}.lyr[data-fx="rise"] .lyb>div:nth-child(5){--rd:.56s}
+.lyr[data-fx="rise"] .lyb>div:nth-child(6){--rd:.7s}.lyr[data-fx="rise"] .lyb>div:nth-child(n+7){--rd:.84s}
 @keyframes lyRise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+@keyframes lyFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
 .lyr[data-fx="aurora"]::before{content:"";position:absolute;inset:-34px -46px;z-index:-1;pointer-events:none;filter:blur(16px);
   background:radial-gradient(ellipse 60% 55% at 28% 42%,rgba(110,155,255,.26),transparent 70%),radial-gradient(ellipse 50% 50% at 78% 66%,rgba(242,211,160,.15),transparent 70%),radial-gradient(ellipse 45% 45% at 56% 18%,rgba(255,158,192,.14),transparent 70%);
   animation:lyAur 10s ease-in-out infinite alternate}
 @keyframes lyAur{0%{transform:translate(-6px,4px) scale(.96);opacity:.75}100%{transform:translate(8px,-6px) scale(1.06);opacity:1}}
-.lyr[data-fx="neon"] .lyb>div.o{animation:lyNeon 6s linear infinite;text-shadow:0 0 4px color-mix(in srgb,currentColor 80%,transparent),0 0 14px color-mix(in srgb,currentColor 55%,transparent),0 0 32px color-mix(in srgb,currentColor 30%,transparent)}
-.lyr[data-fx="neon"] .lyb>div.t{text-shadow:0 0 8px color-mix(in srgb,currentColor 35%,transparent)}
-@keyframes lyNeon{0%,90%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+.lyr[data-fx="neon"] .lyb>div.o{animation:lyNeon 5s linear infinite;text-shadow:0 0 3px currentColor,0 0 10px currentColor,0 0 26px currentColor,0 0 48px currentColor}
+.lyr[data-fx="neon"] .lyb>div.t{text-shadow:0 0 6px currentColor}
+@keyframes lyNeon{0%,38%,46%,80%,100%{opacity:1}39%{opacity:.35}40%{opacity:1}42%{opacity:.5}43%{opacity:1}81%{opacity:.4}82%{opacity:1}84%{opacity:.6}85%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.lyr *,.lyr::before{animation:none!important}}
 /* ---- 가사 ---- */
 .lyr{position:absolute;right:36px;bottom:84px;width:min(380px,34%);z-index:44;display:none;pointer-events:auto;font-family:var(--tfc);font-style:italic;text-shadow:0 0 14px rgba(4,6,11,.9),0 0 3px rgba(4,6,11,.9)}
@@ -519,7 +520,7 @@ body.locked #app{visibility:hidden;opacity:0}
         <span class="sp"></span>
         <button type="button" data-c="clear" title="선택한 글자의 꾸밈 지우기">⟲</button>
         <div class="fxr" id="lyfxr"><span>FX</span>
-          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">RISE</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button>
+          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">FLOAT</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button>
         </div>
       </div>
       <div class="lyb" id="lyb" spellcheck="false" data-ph="일본어 원문 한 줄 → 바로 다음 줄에 한국어 뜻&#10;(원문+뜻 한 쌍 사이는 빈 줄로 띄우기)&#10;글자를 드래그해서 선택한 뒤 위 버튼으로 꾸미세요. 선택 없이 누르면 그 줄 전체에 적용돼요."></div>
@@ -905,7 +906,7 @@ function lyrRoles(){ /* 빈 줄 다음 첫 줄=원문(o), 그 바로 밑 줄=뜻
 }
 const LYFX=['none','glow','rise','stardust','aurora','neon'];
 {const fx=document.createElement('div');fx.className='lyfx';
- for(let i=0;i<18;i++){const d=document.createElement('i'),sz=1+Math.random()*2.2;
+ for(let i=0;i<30;i++){const d=document.createElement('i'),sz=2+Math.random()*2.8;
   d.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--d:${(3+Math.random()*4).toFixed(1)}s;--l:${(-Math.random()*6).toFixed(1)}s`;
   fx.appendChild(d)}
  lyr.appendChild(fx)}
