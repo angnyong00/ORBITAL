@@ -129,12 +129,15 @@ body.edit .core .editcov{display:flex}
 .lyr[data-fx="glow"] .lyb>div.t{animation:lyGlowT 3.6s ease-in-out infinite}
 @keyframes lyGlow{0%,100%{filter:drop-shadow(0 0 1px currentColor)}50%{filter:drop-shadow(0 0 4px currentColor) drop-shadow(0 0 14px currentColor)}}
 @keyframes lyGlowT{0%,100%{filter:none}50%{filter:drop-shadow(0 0 6px currentColor)}}
-.lyr[data-fx="rise"] .lyb>div{animation:lyRise 1s cubic-bezier(.2,.7,.2,1) var(--rd,0s) both,lyFloat 5s ease-in-out calc(1s + var(--rd,0s)) infinite alternate}
+.lyr[data-fx="rise"] .lyb>div{
+  -webkit-mask-image:linear-gradient(100deg,rgba(0,0,0,.38) 0%,#000 22%,rgba(0,0,0,.38) 46%,rgba(0,0,0,.38) 100%);mask-image:linear-gradient(100deg,rgba(0,0,0,.38) 0%,#000 22%,rgba(0,0,0,.38) 46%,rgba(0,0,0,.38) 100%);
+  -webkit-mask-size:260% 100%;mask-size:260% 100%;-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;
+  animation:lyRise 1s cubic-bezier(.2,.7,.2,1) var(--rd,0s) both,lyShim 5.5s linear calc(1s + var(--rd,0s)) infinite}
 .lyr[data-fx="rise"] .lyb>div:nth-child(2){--rd:.14s}.lyr[data-fx="rise"] .lyb>div:nth-child(3){--rd:.28s}
 .lyr[data-fx="rise"] .lyb>div:nth-child(4){--rd:.42s}.lyr[data-fx="rise"] .lyb>div:nth-child(5){--rd:.56s}
 .lyr[data-fx="rise"] .lyb>div:nth-child(6){--rd:.7s}.lyr[data-fx="rise"] .lyb>div:nth-child(n+7){--rd:.84s}
 @keyframes lyRise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
-@keyframes lyFloat{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+@keyframes lyShim{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:260% 0;mask-position:260% 0}}
 .lyr[data-fx="aurora"]::before{content:"";position:absolute;inset:-34px -46px;z-index:-1;pointer-events:none;filter:blur(16px);
   background:radial-gradient(ellipse 60% 55% at 28% 42%,rgba(110,155,255,.26),transparent 70%),radial-gradient(ellipse 50% 50% at 78% 66%,rgba(242,211,160,.15),transparent 70%),radial-gradient(ellipse 45% 45% at 56% 18%,rgba(255,158,192,.14),transparent 70%);
   animation:lyAur 10s ease-in-out infinite alternate}
@@ -519,7 +522,7 @@ body.locked #app{visibility:hidden;opacity:0}
         <span class="sp"></span>
         <button type="button" data-c="clear" title="선택한 글자의 꾸밈 지우기">⟲</button>
         <div class="fxr" id="lyfxr"><span>FX</span>
-          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">FLOAT</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button>
+          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">SHIMMER</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button>
         </div>
       </div>
       <div class="lyb" id="lyb" spellcheck="false" data-ph="일본어 원문 한 줄 → 바로 다음 줄에 한국어 뜻&#10;(원문+뜻 한 쌍 사이는 빈 줄로 띄우기)&#10;글자를 드래그해서 선택한 뒤 위 버튼으로 꾸미세요. 선택 없이 누르면 그 줄 전체에 적용돼요."></div>
