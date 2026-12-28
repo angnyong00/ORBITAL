@@ -120,6 +120,28 @@ body.edit .core .editcov{display:flex}
 .now .k{font-size:10px;letter-spacing:.24em}
 .now h1{font-weight:200;font-size:clamp(28px,4.4vw,54px);letter-spacing:-.025em;line-height:1.05;text-wrap:balance}
 .now p{font-size:12px;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+/* ---- 가사 이펙트 ---- */
+.lyr .lyfx{display:none;position:absolute;inset:-28px -34px;pointer-events:none;z-index:-1}
+.lyr[data-fx="stardust"] .lyfx{display:block}
+.lyr .lyfx i{position:absolute;border-radius:50%;background:#dfe9ff;box-shadow:0 0 6px 1px rgba(169,200,255,.8);opacity:0;animation:lyTw var(--d,4s) ease-in-out var(--l,0s) infinite}
+@keyframes lyTw{0%{opacity:0;transform:translateY(6px) scale(.6)}45%{opacity:.95;transform:translateY(-4px) scale(1)}100%{opacity:0;transform:translateY(-16px) scale(.6)}}
+.lyr[data-fx="glow"] .lyb>div.o{animation:lyGlow 4.4s ease-in-out infinite}
+.lyr[data-fx="glow"] .lyb>div.t{animation:lyGlowT 4.4s ease-in-out infinite}
+@keyframes lyGlow{0%,100%{text-shadow:0 0 3px color-mix(in srgb,currentColor 12%,transparent)}50%{text-shadow:0 0 6px color-mix(in srgb,currentColor 55%,transparent),0 0 20px color-mix(in srgb,currentColor 38%,transparent)}}
+@keyframes lyGlowT{0%,100%{text-shadow:none}50%{text-shadow:0 0 10px color-mix(in srgb,currentColor 35%,transparent)}}
+.lyr[data-fx="rise"] .lyb>div{animation:lyRise 1s cubic-bezier(.2,.7,.2,1) both}
+.lyr[data-fx="rise"] .lyb>div:nth-child(2){animation-delay:.14s}.lyr[data-fx="rise"] .lyb>div:nth-child(3){animation-delay:.28s}
+.lyr[data-fx="rise"] .lyb>div:nth-child(4){animation-delay:.42s}.lyr[data-fx="rise"] .lyb>div:nth-child(5){animation-delay:.56s}
+.lyr[data-fx="rise"] .lyb>div:nth-child(6){animation-delay:.7s}.lyr[data-fx="rise"] .lyb>div:nth-child(n+7){animation-delay:.84s}
+@keyframes lyRise{from{opacity:0;transform:translateY(14px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.lyr[data-fx="aurora"]::before{content:"";position:absolute;inset:-34px -46px;z-index:-1;pointer-events:none;filter:blur(16px);
+  background:radial-gradient(ellipse 60% 55% at 28% 42%,rgba(110,155,255,.26),transparent 70%),radial-gradient(ellipse 50% 50% at 78% 66%,rgba(242,211,160,.15),transparent 70%),radial-gradient(ellipse 45% 45% at 56% 18%,rgba(255,158,192,.14),transparent 70%);
+  animation:lyAur 10s ease-in-out infinite alternate}
+@keyframes lyAur{0%{transform:translate(-6px,4px) scale(.96);opacity:.75}100%{transform:translate(8px,-6px) scale(1.06);opacity:1}}
+.lyr[data-fx="neon"] .lyb>div.o{animation:lyNeon 6s linear infinite;text-shadow:0 0 4px color-mix(in srgb,currentColor 80%,transparent),0 0 14px color-mix(in srgb,currentColor 55%,transparent),0 0 32px color-mix(in srgb,currentColor 30%,transparent)}
+.lyr[data-fx="neon"] .lyb>div.t{text-shadow:0 0 8px color-mix(in srgb,currentColor 35%,transparent)}
+@keyframes lyNeon{0%,90%,100%{opacity:1}91%{opacity:.55}92%{opacity:1}94%{opacity:.7}95%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.lyr *,.lyr::before{animation:none!important}}
 /* ---- 가사 ---- */
 .lyr{position:absolute;right:36px;bottom:84px;width:min(380px,34%);z-index:44;display:none;pointer-events:auto;font-family:var(--tfc);font-style:italic;text-shadow:0 0 14px rgba(4,6,11,.9),0 0 3px rgba(4,6,11,.9)}
 .lyr.show{display:block}
@@ -139,6 +161,10 @@ body.edit .lyr .lyt{display:flex;flex-wrap:wrap;align-items:center;gap:4px;paddi
 .lyt button{min-width:26px;height:24px;padding:0 6px;border:1px solid var(--line2);color:var(--fg);font:11px 'Geist Mono',monospace;transition:border-color .2s,color .2s}
 .lyt button:hover{border-color:var(--ice);color:var(--ice)}
 .lyt button.sw{min-width:0;width:18px;height:18px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+.lyt .fxr{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding-top:6px;margin-top:2px;border-top:1px solid var(--line)}
+.lyt .fxr span{font:9px 'Geist Mono',monospace;letter-spacing:.2em;color:var(--mute);margin-right:4px}
+.lyt .fxr button{height:22px;font-size:9px;letter-spacing:.08em}
+.lyt .fxr button.on{border-color:var(--ice);color:var(--ice);background:rgba(169,200,255,.08)}
 .lyt .sp{width:1px;height:16px;background:var(--line2);margin:0 3px}
 .lyt input[type=color]{width:24px;height:24px;padding:0;border:1px solid var(--line2);background:none}
 .empty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:8px;text-align:center;z-index:41}
@@ -492,6 +518,9 @@ body.locked #app{visibility:hidden;opacity:0}
         <input type="color" id="lyCol" value="#ffffff" title="직접 색 고르기" aria-label="글자색" />
         <span class="sp"></span>
         <button type="button" data-c="clear" title="선택한 글자의 꾸밈 지우기">⟲</button>
+        <div class="fxr" id="lyfxr"><span>FX</span>
+          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">RISE</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button>
+        </div>
       </div>
       <div class="lyb" id="lyb" spellcheck="false" data-ph="일본어 원문 한 줄 → 바로 다음 줄에 한국어 뜻&#10;(원문+뜻 한 쌍 사이는 빈 줄로 띄우기)&#10;글자를 드래그해서 선택한 뒤 위 버튼으로 꾸미세요. 선택 없이 누르면 그 줄 전체에 적용돼요."></div>
     </div>
@@ -874,6 +903,12 @@ function lyrRoles(){ /* 빈 줄 다음 첫 줄=원문(o), 그 바로 밑 줄=뜻
   }
   lyb.classList.toggle('isempty',!lyb.textContent.trim()&&lyb.children.length<=1);
 }
+const LYFX=['none','glow','rise','stardust','aurora','neon'];
+{const fx=document.createElement('div');fx.className='lyfx';
+ for(let i=0;i<18;i++){const d=document.createElement('i'),sz=1+Math.random()*2.2;
+  d.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--d:${(3+Math.random()*4).toFixed(1)}s;--l:${(-Math.random()*6).toFixed(1)}s`;
+  fx.appendChild(d)}
+ lyr.appendChild(fx)}
 let lyId=null,lyEd=false;
 const lyMob=()=>matchMedia('(max-width:900px)').matches;
 function lyrPlace(){
@@ -903,6 +938,9 @@ function renderLyric(){
   }else{
     lyEd=false;lyId=null;lyb.contentEditable='false';lyb.innerHTML=hasText?html:'';lyrRoles();
   }
+  const fxv=t&&LYFX.includes(t.fx)?t.fx:'none';
+  lyr.dataset.fx=fxv;
+  document.querySelectorAll('#lyfxr button').forEach(b=>b.classList.toggle('on',b.dataset.fx===fxv));
   lyr.classList.toggle('show',!!t&&(ed||hasText));
   lyrPlace();
 }
@@ -944,6 +982,7 @@ function lySize(delta){
 $('#lyt').addEventListener('pointerdown',e=>{if(!e.target.closest('input'))e.preventDefault()});
 $('#lyt').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fx){const t=T();if(t){t.fx=b.dataset.fx;renderLyric();}return}
   if(b.dataset.col){if(!lyRestore())return;document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,b.dataset.col);lyDone();return}
   const c=b.dataset.c;if(!c)return;
   if(c==='italic'){if(!lyRestore())return;document.execCommand('styleWithCSS',false,true);document.execCommand('italic');lyDone()}
@@ -1238,12 +1277,12 @@ function shrinkImage(file,size){return new Promise((res,rej)=>{
     URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.85))};
   img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url;
 })}
-function serialize(){return{app:'orbital',version:1,genres:S.genres.map(g=>({name:g.name,tracks:g.tracks.map(t=>({title:t.title,artist:t.artist,yt:t.yt||null,ly:cleanLyr(t.ly||'').replace(/^<div><br><\/div>$/,''),dur:t.dur,cover:(t.cover&&t.cover.startsWith('data:'))?t.cover:null}))})),memo:memoText.value}}
+function serialize(){return{app:'orbital',version:1,genres:S.genres.map(g=>({name:g.name,tracks:g.tracks.map(t=>({title:t.title,artist:t.artist,yt:t.yt||null,ly:cleanLyr(t.ly||'').replace(/^<div><br><\/div>$/,''),fx:LYFX.includes(t.fx)?t.fx:'none',dur:t.dur,cover:(t.cover&&t.cover.startsWith('data:'))?t.cover:null}))})),memo:memoText.value}}
 function parseData(o){
   if(!o||!Array.isArray(o.genres))throw new Error('백업 파일 형식이 아니에요 (genres 없음)');
   const str=(v,n)=>String(v??'').slice(0,n);
   const genres=o.genres.slice(0,50).map(g=>({id:uid(),name:str(g.name,60)||'Untitled',tracks:(Array.isArray(g.tracks)?g.tracks:[]).slice(0,500).map(t=>({
-    id:uid(),yt:/^[\w-]{11}$/.test(t.yt)?t.yt:null,ly:(t.ly?cleanLyr(t.ly):((t.lj||t.lk)?lyrFromOld(str(t.lj,3000),str(t.lk,3000)):'')).replace(/^<div><br><\/div>$/,''),title:str(t.title,200)||'Untitled',artist:str(t.artist,120)||'Unknown',
+    id:uid(),yt:/^[\w-]{11}$/.test(t.yt)?t.yt:null,fx:LYFX.includes(t.fx)?t.fx:'none',ly:(t.ly?cleanLyr(t.ly):((t.lj||t.lk)?lyrFromOld(str(t.lj,3000),str(t.lk,3000)):'')).replace(/^<div><br><\/div>$/,''),title:str(t.title,200)||'Untitled',artist:str(t.artist,120)||'Unknown',
     dur:Number.isFinite(+t.dur)&&+t.dur>0?Math.min(36000,+t.dur):180,
     cover:/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(t.cover||'')?t.cover:null}))}));
   return{genres,memo:str(o.memo,20000)};
