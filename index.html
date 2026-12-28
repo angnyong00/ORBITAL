@@ -952,7 +952,7 @@ addEventListener('keydown',e=>{
 
 /* ---------- gate (login) ---------- */
 // 비밀번호는 평문이 아니라 SHA-256 해시로 저장돼요. 바꾸는 법은 README/채팅 참고.
-const PW_HASH='5c79c48d7b98c69bbbd57d2bb3e422e7dcc8c4761682e0ff34360ed30284443d';
+const PW_HASHES=['5c79c48d7b98c69bbbd57d2bb3e422e7dcc8c4761682e0ff34360ed30284443d','0d398f28c42afe6a6168fdb5d096a691d5bd5de46505c9338bd282f9c92dacb5'];
 const AUTH_KEY='orbital-auth',NOTE_DEFAULT='Private access only.';
 function sha256(str){
   const rr=(v,a)=>(v>>>a)|(v<<(32-a)),bytes=new TextEncoder().encode(str),K=[],H=[];
@@ -991,7 +991,7 @@ function lock(){
   setTimeout(()=>gatePw.focus(),60);
 }
 function tryUnlock(){
-  if(sha256(gatePw.value)===PW_HASH){unlock();return}
+  if(PW_HASHES.includes(sha256(gatePw.value))){unlock();return}
   gateNote.textContent='Wrong password. Try again.';gateNote.classList.add('err');
   gateForm.classList.remove('bad');void gateForm.offsetWidth;gateForm.classList.add('bad');
   gatePw.select();
