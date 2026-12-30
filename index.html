@@ -145,6 +145,27 @@ body.edit .core .editcov{display:flex}
 .lyr[data-fx="neon"] .lyb>div.o{animation:lyNeon 5s linear infinite;text-shadow:0 0 3px currentColor,0 0 10px currentColor,0 0 26px currentColor,0 0 48px currentColor}
 .lyr[data-fx="neon"] .lyb>div.t{text-shadow:0 0 6px currentColor}
 @keyframes lyNeon{0%,38%,46%,80%,100%{opacity:1}39%{opacity:.35}40%{opacity:1}42%{opacity:.5}43%{opacity:1}81%{opacity:.4}82%{opacity:1}84%{opacity:.6}85%{opacity:1}}
+.lyr .lyrain{display:none;position:absolute;inset:-30px -44px;pointer-events:none;z-index:-1;overflow:hidden}
+.lyr[data-fx="rain"] .lyrain{display:block}
+.lyr .lyrain b{position:absolute;top:-30%;width:1px;background:linear-gradient(180deg,transparent,rgba(185,205,235,.8));opacity:0;transform:rotate(8deg);animation:lyRain var(--d,1.3s) linear var(--l,0s) infinite}
+@keyframes lyRain{0%{opacity:0;transform:translate(0,0) rotate(8deg)}10%{opacity:.9}100%{opacity:.6;transform:translate(-22px,150%) rotate(8deg)}}
+.lyr[data-fx="fog"] .lyb>div{animation:lyFog 7s ease-in-out var(--rd,0s) infinite}
+.lyr[data-fx="fog"] .lyb>div:nth-child(2n){--rd:-2.3s}.lyr[data-fx="fog"] .lyb>div:nth-child(3n){--rd:-4.6s}
+@keyframes lyFog{0%,100%{filter:blur(0);opacity:1}50%{filter:blur(2.4px);opacity:.5}}
+.lyr[data-fx="fog"]::before{content:"";position:absolute;inset:-30px -50px;z-index:-1;pointer-events:none;filter:blur(18px);
+  background:radial-gradient(ellipse 65% 60% at 30% 55%,rgba(150,165,190,.14),transparent 70%),radial-gradient(ellipse 55% 50% at 75% 40%,rgba(120,135,160,.12),transparent 70%);animation:lyAur 12s ease-in-out infinite alternate}
+.lyr[data-fx="glitch"] .lyb>div.o{animation:lyGlitch 4.2s linear infinite}
+.lyr[data-fx="glitch"] .lyb>div.t{animation:lyGlitchT 4.2s linear infinite}
+@keyframes lyGlitch{0%,86%,100%{transform:none;text-shadow:none}87%{transform:translateX(-4px) skewX(-8deg);text-shadow:3px 0 rgba(255,30,80,.85),-3px 0 rgba(0,225,255,.85)}88%{transform:translateX(5px);text-shadow:-3px 0 rgba(255,30,80,.85),3px 0 rgba(0,225,255,.85)}89%{transform:translateX(-2px) skewX(6deg);text-shadow:2px 0 rgba(255,30,80,.8),-2px 0 rgba(0,225,255,.8)}90%{transform:none;text-shadow:none}93%{transform:translateX(3px);text-shadow:-2px 0 rgba(255,30,80,.8),2px 0 rgba(0,225,255,.8)}94%{transform:none;text-shadow:none}}
+@keyframes lyGlitchT{0%,86%,100%{transform:none}88%{transform:translateX(3px)}90%{transform:none}93%{transform:translateX(-2px)}94%{transform:none}}
+.lyr[data-fx="pulse"] .lyb>div.o{animation:lyBeat 2.6s ease-in-out infinite}
+.lyr[data-fx="pulse"] .lyb>div.t{animation:lyBeatT 2.6s ease-in-out infinite}
+@keyframes lyBeat{0%,48%,100%{filter:drop-shadow(0 0 0 rgba(200,20,45,0))}8%{filter:drop-shadow(0 0 5px rgba(215,25,50,.95)) drop-shadow(0 0 16px rgba(190,15,40,.75))}18%{filter:drop-shadow(0 0 2px rgba(200,20,45,.4))}28%{filter:drop-shadow(0 0 4px rgba(215,25,50,.85)) drop-shadow(0 0 12px rgba(190,15,40,.6))}40%{filter:drop-shadow(0 0 0 rgba(200,20,45,0))}}
+@keyframes lyBeatT{0%,48%,100%{filter:none}8%,28%{filter:drop-shadow(0 0 5px rgba(200,20,45,.55))}}
+.lyr[data-fx="static"] .lyb>div{animation:lyStat 3.4s steps(1,end) infinite;text-shadow:1.5px 0 rgba(255,40,90,.55),-1.5px 0 rgba(0,210,255,.5)}
+@keyframes lyStat{0%{opacity:1}12%{opacity:.82}13%{opacity:1}41%{opacity:.7}42%{opacity:1}43%{opacity:.88}44%{opacity:1}71%{opacity:.75}72%{opacity:1}}
+.lyr[data-fx="static"]::after{content:"";position:absolute;left:-12px;right:-12px;top:0;height:14px;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(210,225,255,.14),transparent);animation:lyTrack 4.6s linear infinite}
+@keyframes lyTrack{from{transform:translateY(-30px)}to{transform:translateY(calc(100% + 360px))}}
 /* ---- 가사 ---- */
 .lyr{position:absolute;right:36px;bottom:84px;width:min(380px,34%);z-index:44;display:none;pointer-events:auto;font-family:var(--tfc);font-style:italic;text-shadow:0 0 14px rgba(4,6,11,.9),0 0 3px rgba(4,6,11,.9)}
 .lyr.show{display:block}
@@ -522,7 +543,7 @@ body.locked #app{visibility:hidden;opacity:0}
         <span class="sp"></span>
         <button type="button" data-c="clear" title="선택한 글자의 꾸밈 지우기">⟲</button>
         <div class="fxr" id="lyfxr"><span>FX</span>
-          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">SHIMMER</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button>
+          <button type="button" data-fx="none">OFF</button><button type="button" data-fx="glow">GLOW</button><button type="button" data-fx="rise">SHIMMER</button><button type="button" data-fx="stardust">STAR</button><button type="button" data-fx="aurora">AURORA</button><button type="button" data-fx="neon">NEON</button><button type="button" data-fx="fog">FOG</button><button type="button" data-fx="glitch">GLITCH</button><button type="button" data-fx="rain">RAIN</button><button type="button" data-fx="pulse">PULSE</button><button type="button" data-fx="static">STATIC</button>
         </div>
       </div>
       <div class="lyb" id="lyb" spellcheck="false" data-ph="일본어 원문 한 줄 → 바로 다음 줄에 한국어 뜻&#10;(원문+뜻 한 쌍 사이는 빈 줄로 띄우기)&#10;글자를 드래그해서 선택한 뒤 위 버튼으로 꾸미세요. 선택 없이 누르면 그 줄 전체에 적용돼요."></div>
@@ -906,12 +927,17 @@ function lyrRoles(){ /* 빈 줄 다음 첫 줄=원문(o), 그 바로 밑 줄=뜻
   }
   lyb.classList.toggle('isempty',!lyb.textContent.trim()&&lyb.children.length<=1);
 }
-const LYFX=['none','glow','rise','stardust','aurora','neon'];
+const LYFX=['none','glow','rise','stardust','aurora','neon','fog','glitch','rain','pulse','static'];
 {const fx=document.createElement('div');fx.className='lyfx';
  for(let i=0;i<30;i++){const d=document.createElement('i'),sz=2+Math.random()*2.8;
   d.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;top:${(Math.random()*100).toFixed(1)}%;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;--d:${(3+Math.random()*4).toFixed(1)}s;--l:${(-Math.random()*6).toFixed(1)}s`;
   fx.appendChild(d)}
  lyr.appendChild(fx)}
+{const rn=document.createElement('div');rn.className='lyrain';
+ for(let i=0;i<42;i++){const d=document.createElement('b'),h=18+Math.random()*30;
+  d.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;height:${h.toFixed(0)}px;--d:${(.9+Math.random()*.9).toFixed(2)}s;--l:${(-Math.random()*2).toFixed(2)}s`;
+  rn.appendChild(d)}
+ lyr.appendChild(rn)}
 let lyId=null,lyEd=false;
 const lyMob=()=>matchMedia('(max-width:900px)').matches;
 function lyrPlace(){
@@ -1470,6 +1496,35 @@ renderList=()=>{
 renderList();renderNow();
 })();
 
+</script>
+<script>
+/* 절전(덮개 닫기) 후 화면 깨짐 완화: ① 잠금 해제 후 안 보이는 로그인 화면을 완전히 치워 GPU 부담을 줄이고 ② 깨어날 때 화면을 한 번 다시 그려요 */
+(()=>{
+const gate=document.getElementById('gate');let hideT=null;
+const syncGate=()=>{
+  clearTimeout(hideT);
+  if(document.body.classList.contains('locked')){gate.style.display='';return}
+  hideT=setTimeout(()=>{if(!document.body.classList.contains('locked'))gate.style.display='none'},1600);
+};
+new MutationObserver(syncGate).observe(document.body,{attributes:true,attributeFilter:['class']});
+syncGate();
+let kicking=false;
+function kick(){
+  if(kicking)return;kicking=true;
+  const b=document.body;
+  b.style.visibility='hidden';void b.offsetHeight;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    b.style.visibility='';
+    try{window.dispatchEvent(new Event('resize'))}catch{}
+    kicking=false;
+  }));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(kick,150)});
+addEventListener('pageshow',()=>setTimeout(kick,150));
+addEventListener('focus',()=>setTimeout(kick,300));
+let lastT=Date.now();
+setInterval(()=>{const n=Date.now();if(n-lastT>8000)setTimeout(kick,200);lastT=n},1000);
+})();
 </script>
 </body>
 </html>
